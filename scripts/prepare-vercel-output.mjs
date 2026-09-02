@@ -6,7 +6,14 @@ const outputDir = resolve('.vercel/output');
 const outputStatic = resolve(outputDir, 'static');
 
 if (!existsSync(dist)) {
-  console.error('dist/ introuvable. Lancez d’abord le build (npm run build:app + Storybook).');
+  console.error('dist/ introuvable. Lancez d’abord npm run build:static.');
+  process.exit(1);
+}
+
+if (!existsSync(resolve(dist, 'storybook/index.html'))) {
+  console.error(
+    'dist/storybook/index.html introuvable. Lancez npm run copy-storybook après le build Storybook.'
+  );
   process.exit(1);
 }
 

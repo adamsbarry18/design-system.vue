@@ -10,8 +10,9 @@
 
 1. Fusionner dans `main`.
 2. Actions → **CI/CD Pipeline** → **Run workflow** (branche `main`).
-3. Les checks passent, puis `npx vercel deploy --prebuilt --prod`.
+3. Les checks passent, puis le job deploy : `vercel pull` → `npm run build:vercel` → `vercel deploy --prebuilt --prod`.
 
 Secrets : `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 
 Le build CI génère `.vercel/output` (Build Output API) : démo SPA + Storybook sous `/storybook/`.
+Le déploiement Git Vercel utilise `vercel.json` (`npm run build:static`).

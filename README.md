@@ -36,28 +36,32 @@ npm run dev
 
 ## Scripts
 
-| Script                 | Description                                      |
-| ---------------------- | ------------------------------------------------ |
-| `npm run dev`          | Démo Vite + Storybook                            |
-| `npm run dev:demo`     | Démo seule                                       |
-| `npm run storybook`    | Storybook seul                                   |
-| `npm run build:vercel` | Build démo + Storybook + sortie `.vercel/output` |
-| `npm run preview`      | Prévisualise le build Vite                       |
-| `npm run type-check`   | Vérification TypeScript                          |
-| `npm run lint`         | ESLint (sans `--fix`)                            |
-| `npm run test:unit`    | Tests unitaires                                  |
+| Script                 | Description                    |
+| ---------------------- | ------------------------------ |
+| `npm run dev`          | Démo Vite + Storybook          |
+| `npm run dev:demo`     | Démo seule                     |
+| `npm run storybook`    | Storybook seul                 |
+| `npm run build:static` | Démo + Storybook dans `dist/`  |
+| `npm run build:vercel` | Idem + sortie `.vercel/output` |
+| `npm run preview`      | Prévisualise le build Vite     |
+| `npm run type-check`   | Vérification TypeScript        |
+| `npm run lint`         | ESLint (sans `--fix`)          |
+| `npm run test:unit`    | Tests unitaires                |
 
 ## Déploiement Vercel
 
-Le déploiement production n’est **pas** automatique au push. Comme `store-manager.nuxt` :
+`vercel.json` construit la démo **et** Storybook (`dist/storybook/`), puis réécrit :
+
+- `/storybook/` → Storybook
+- les autres routes (`/showcase`, …) → `index.html` (SPA)
+
+Un push sur `main` déclenche ce build côté Vercel Git. Déploiement manuel GitHub Actions :
 
 1. Fusionner dans `main`.
 2. GitHub → **Actions** → **CI/CD Pipeline** → **Run workflow** (branche `main`).
-3. Les checks passent, puis `npx vercel deploy --prebuilt --prod`.
+3. Les checks passent, puis le job deploy lie le projet Vercel, construit, et déploie `--prebuilt --prod`.
 
 Secrets GitHub : `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
-
-Le build CI produit `.vercel/output` (Build Output API Vercel) : fichiers statiques + routes SPA + `/storybook/`. Pas de `vercel.json` dans le dépôt.
 
 ## Structure
 
