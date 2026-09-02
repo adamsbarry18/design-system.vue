@@ -220,7 +220,7 @@
   import { v4 as uuidv4 } from 'uuid';
   import i18n from '@/i18n';
   import { useRoute, useRouter } from 'vue-router';
-  import { ElTable, ElTableColumn, TreeNode } from 'element-plus';
+  import { ElTable, ElTableColumn, TreeNode, type TableInstance } from 'element-plus';
   import { applyFiltersToList } from '@/libs/utils/Filter';
   import { debounce } from '@/libs/utils/Debounce';
   import { orderBy } from '@/libs/utils/Sort';
@@ -330,7 +330,7 @@
     'expand-change',
   ]);
 
-  const table = ref<InstanceType<typeof ElTable> | null>(null);
+  const table = ref<TableInstance | null>(null);
   const contextualMenu = ref<InstanceType<typeof UContextualMenu> | null>(null);
   const columnSettingsPopper = ref<InstanceType<typeof UListColumnSettings> | null>(null);
   const settingsButton = ref<InstanceType<typeof IconBase> | null>(null);
@@ -645,8 +645,9 @@
     table.value?.sort(prop, order);
   }
 
-  function onSortChange(event: { prop: string; order: string }) {
-    const { prop, order } = event;
+  function onSortChange(event: { prop: string | null; order: string | null }) {
+    const prop = event.prop ?? '';
+    const order = event.order ?? '';
     if (props.listKey) setSort({ list: props.listKey, value: { prop, order } });
     currentSort.value = { prop, order };
     emit('sort-change', event);
@@ -758,7 +759,7 @@
     }
   }
 
-  function onExpandChange(row: any, expanded: boolean) {
+  function onExpandChange(row: any, expanded: boolean | any[]) {
     emit('expand-change', row, expanded);
   }
 

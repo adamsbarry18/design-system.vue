@@ -1,10 +1,10 @@
 # GitHub Actions
 
-| Workflow            | Déclencheur                                      | Rôle                                                                   |
-| ------------------- | ------------------------------------------------ | ---------------------------------------------------------------------- |
+| Workflow            | Déclencheur                                      | Rôle                                                                           |
+| ------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `pr-validation.yml` | PR vers `main` (hors brouillon), dispatch manuel | format, lint, typecheck, tests, build démo + Storybook (sans packaging Vercel) |
-| `ci-cd.yml`         | Push sur `main`, dispatch manuel                 | Mêmes checks ; **deploy Vercel** uniquement via dispatch depuis `main` |
-| `checks.yml`        | Réutilisable (`workflow_call`)                   | Pipeline Node/npm                                                      |
+| `ci-cd.yml`         | Push sur `main`, dispatch manuel                 | Mêmes checks ; **deploy Vercel** uniquement via dispatch depuis `main`         |
+| `checks.yml`        | Réutilisable (`workflow_call`)                   | Pipeline Node/npm                                                              |
 
 ## Déploiement
 
