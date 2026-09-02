@@ -36,11 +36,11 @@
       />
     </section>
 
-    <section class="categories">
-      <h2>{{ $t('ds.home.categories') }}</h2>
+    <section v-for="section in sections" :key="section.titleKey" class="categories">
+      <h2>{{ $t(section.titleKey) }}</h2>
       <u-grid>
         <router-link
-          v-for="category in categories"
+          v-for="category in section.items"
           :key="category.id"
           class="category-link"
           :to="{ name: 'showcase', query: { tab: category.id } }"
@@ -77,6 +77,17 @@
   const { openStorybook: openStorybookLink } = useStorybookUrl();
   const storybookNotice = ref('');
 
+  const foundations = [
+    { id: 'color', icon: 'icon-color-theme', titleKey: 'ds.cat.color', descKey: 'ds.cat.color.desc' },
+    {
+      id: 'typography',
+      icon: 'icon-creative-html',
+      titleKey: 'ds.cat.typography',
+      descKey: 'ds.cat.typography.desc',
+    },
+    { id: 'icons', icon: 'icon-pixel', titleKey: 'ds.cat.icons', descKey: 'ds.cat.icons.desc' },
+  ] as const;
+
   const categories = [
     { id: 'basic', icon: 'icon-action', titleKey: 'ds.cat.basic', descKey: 'ds.cat.basic.desc' },
     { id: 'forms', icon: 'icon-edit', titleKey: 'ds.cat.forms', descKey: 'ds.cat.forms.desc' },
@@ -91,6 +102,11 @@
     { id: 'filter', icon: 'icon-filter', titleKey: 'ds.cat.filter', descKey: 'ds.cat.filter.desc' },
     { id: 'notice', icon: 'icon-info', titleKey: 'ds.cat.notice', descKey: 'ds.cat.notice.desc' },
     { id: 'others', icon: 'icon-settings', titleKey: 'ds.cat.others', descKey: 'ds.cat.others.desc' },
+  ] as const;
+
+  const sections = [
+    { titleKey: 'ds.home.foundations', items: foundations },
+    { titleKey: 'ds.home.categories', items: categories },
   ] as const;
 
   function goShowcase(tab = 'basic') {

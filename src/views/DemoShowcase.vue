@@ -6,6 +6,24 @@
     </header>
 
     <u-tabs v-model="activeTab" type="border-card">
+      <u-tab-pane index="color" :label="$t('ds.cat.color')" icon="icon-color-theme">
+        <div class="panel">
+          <demo-colors />
+        </div>
+      </u-tab-pane>
+
+      <u-tab-pane index="typography" :label="$t('ds.cat.typography')" icon="icon-creative-html">
+        <div class="panel">
+          <demo-typography />
+        </div>
+      </u-tab-pane>
+
+      <u-tab-pane index="icons" :label="$t('ds.cat.icons')" icon="icon-pixel">
+        <div class="panel">
+          <demo-icons />
+        </div>
+      </u-tab-pane>
+
       <u-tab-pane index="basic" :label="$t('ds.cat.basic')" icon="icon-action">
         <div class="panel">
           <u-card :title="$t('ds.showcase.buttons')">
@@ -385,8 +403,14 @@
   import UFilter from '@/modules/ui/filter/UFilter.vue';
   import IconBase from '@/modules/ui/icons/IconBase.vue';
   import { useNotification } from '@/composables/notification';
+  import DemoColors from '@/views/foundations/DemoColors.vue';
+  import DemoTypography from '@/views/foundations/DemoTypography.vue';
+  import DemoIcons from '@/views/foundations/DemoIcons.vue';
 
   const SHOWCASE_TABS = [
+    'color',
+    'typography',
+    'icons',
     'basic',
     'forms',
     'data',
@@ -604,6 +628,10 @@
         margin: 0;
         color: var(--color-neutral-700);
       }
+    }
+
+    :deep(.el-tabs__nav-wrap) {
+      overflow-x: auto;
     }
   }
 

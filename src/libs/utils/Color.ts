@@ -55,3 +55,37 @@ export function getGraphColorPalette(): string[] {
     getCssVariable('--color-dataviz-6'),
   ];
 }
+
+/**
+ * Suit les alias `var(--token)` jusqu’à la valeur concrète (hex, rgb, etc.).
+ */
+export function resolveCssVariableValue(variable: string): string {
+  if (typeof document === 'undefined') {
+    return '';
+  }
+
+  const seen = new Set<string>();
+  let current = variable.startsWith('--') ? variable : `--${variable}`;
+
+  while (!seen.has(current)) {
+    seen.add(current);
+    const raw = getCssVariable(current);
+    const nested = raw.match(/^var\(\s*(--[^,\s)]+)/);
+    if (nested) {
+      current = nested[1];
+      continue;
+    }
+    return raw;
+  }
+
+  return '';
+}
+
+/**
+ * Résout un token CSS couleur vers un hex, y compris via les alias.
+ */
+export function resolveCssColorToHex(variable: string): string {
+  const value = resolveCssVariableValue(variable);
+  const color = tinycolor(value);
+  return color.isValid() ? color.toHexString().toUpperCase() : value;
+}
