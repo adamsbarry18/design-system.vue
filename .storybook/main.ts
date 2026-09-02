@@ -1,8 +1,17 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
+import type { WarningHandlerWithDefault } from 'rollup';
 import type { StorybookConfig } from '@storybook/vue3-vite';
 
 const storybookBase = process.env.STORYBOOK_BASE_PATH || '/';
+
+function isStorybookPreviewEvalWarning(warning: { code?: string; id?: string; message?: string }): boolean {
+  if (warning.code !== 'EVAL') {
+    return false;
+  }
+  const origin = `${warning.id ?? ''} ${warning.message ?? ''}`;
+  return origin.includes('@storybook/core');
+}
 
 const config: StorybookConfig = {
   stories: ['../_resources/stories/**/*.stories.@(js|jsx|ts|tsx)'],
@@ -21,7 +30,7 @@ const config: StorybookConfig = {
 
   async viteFinal(viteConfig) {
     const { mergeConfig } = await import('vite');
-    return mergeConfig(viteConfig, {
+    const merged = mergeConfig(viteConfig, {
       base: storybookBase,
       optimizeDeps: {
         exclude: ['fsevents'],
@@ -32,6 +41,23 @@ const config: StorybookConfig = {
         },
       },
     });
+
+    const previousOnWarn = merged.build?.rollupOptions?.onwarn;
+    merged.build ??= {};
+    merged.build.rollupOptions ??= {};
+    const onwarn: WarningHandlerWithDefault = (warning, warn) => {
+      if (isStorybookPreviewEvalWarning(warning)) {
+        return;
+      }
+      if (previousOnWarn) {
+        previousOnWarn(warning, warn);
+        return;
+      }
+      warn(warning);
+    };
+    merged.build.rollupOptions.onwarn = onwarn;
+
+    return merged;
   },
 };
 
