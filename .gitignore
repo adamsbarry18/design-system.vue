@@ -1,0 +1,117 @@
+# ========================================
+# GIT IGNORE - design-system.vue
+# ========================================
+
+# ========================================
+# DEPENDENCIES
+# ========================================
+node_modules/
+.npm/
+.yarn/
+.pnpm-store/
+
+# ========================================
+# ENVIRONMENT VARIABLES
+# ========================================
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env*.local
+
+# ========================================
+# BUILD OUTPUTS
+# ========================================
+dist/
+dist-ssr/
+coverage/
+/html
+
+# ========================================
+# STORYBOOK
+# ========================================
+storybook-static/
+storybook-static/**
+dist/storybook/
+dist/storybook/**
+
+# ========================================
+# LOGS
+# ========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ========================================
+# TEST RESULTS
+# ========================================
+junit.xml
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ========================================
+# CACHE FILES
+# ========================================
+.cache/
+.eslintcache
+.stylelintcache
+.prettiercache
+.vite/
+vite-cache/
+.parcel-cache/
+.vercel/
+
+# ========================================
+# OS GENERATED FILES
+# ========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ========================================
+# EDITOR/IDE FILES
+# ========================================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw[a-p]
+*.un~
+Session.vim
+*.sublime-workspace
+*.sublime-project
+.atom/
+
+# ========================================
+# TEMPORARY FILES
+# ========================================
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.rej
+
+# ========================================
+# SECURITY
+# ========================================
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx

@@ -1,0 +1,169 @@
+import { createI18n } from 'vue-i18n';
+
+import enLocale from './locales/en.json';
+import frLocale from './locales/fr.json';
+
+const dateTimeFormats = {
+  en: {
+    minuteHour: { hour: 'numeric', minute: 'numeric', hour12: false },
+    minuteHourSecond: {
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false,
+    },
+    dayMonth: { day: 'numeric', month: 'short' },
+    monthYear: { month: 'short', year: 'numeric' },
+    longMonthYear: { month: 'long', year: 'numeric' },
+    dayMonthYear: { year: 'numeric', month: 'long', day: 'numeric' },
+    tiny: { month: 'numeric', day: 'numeric' },
+    short: { year: 'numeric', month: 'numeric', day: 'numeric' },
+    middle: {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    },
+    long: {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    },
+  },
+  fr: {
+    minuteHour: { hour: 'numeric', minute: 'numeric', hour12: false },
+    minuteHourSecond: {
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false,
+    },
+    dayMonth: { day: 'numeric', month: 'short' },
+    monthYear: { month: 'short', year: 'numeric' },
+    longMonthYear: { month: 'long', year: 'numeric' },
+    dayMonthYear: { year: 'numeric', month: 'long', day: 'numeric' },
+    tiny: { month: 'numeric', day: 'numeric' },
+    short: { year: 'numeric', month: 'numeric', day: 'numeric' },
+    middle: {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    },
+    long: {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    },
+  },
+} as const;
+
+const numberFormats = {
+  en: {
+    currency: {
+      style: 'currency',
+      currency: 'EUR',
+    },
+    longCurrency: {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    },
+    shortCurrency: {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    },
+    percent: {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    },
+    longNumber: {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    },
+    number: {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    },
+  },
+  fr: {
+    currency: {
+      style: 'currency',
+      currency: 'EUR',
+    },
+    longCurrency: {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    },
+    shortCurrency: {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    },
+    percent: {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    },
+    longNumber: {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    },
+    number: {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    },
+  },
+} as const;
+
+const storedLanguage =
+  typeof window !== 'undefined' && window.localStorage ? window.localStorage.getItem('language') : null;
+const initialLocale = storedLanguage === 'en' || storedLanguage === 'fr' ? storedLanguage : 'fr';
+
+const i18n = createI18n({
+  legacy: false,
+  locale: initialLocale,
+  fallbackLocale: 'en',
+  globalInjection: true,
+  warnHtmlMessage: false,
+  messages: {
+    en: enLocale,
+    fr: frLocale,
+  },
+  datetimeFormats: dateTimeFormats,
+  numberFormats,
+});
+
+export default i18n;
+
+if (import.meta.hot) {
+  import.meta.hot.accept('./locales/en.json', (updatedEnLocale) => {
+    if (updatedEnLocale?.default) {
+      i18n.global.mergeLocaleMessage('en', updatedEnLocale.default);
+    }
+  });
+  import.meta.hot.accept('./locales/fr.json', (updatedFrLocale) => {
+    if (updatedFrLocale?.default) {
+      i18n.global.mergeLocaleMessage('fr', updatedFrLocale.default);
+    }
+  });
+}

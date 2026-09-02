@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="ds-logo-bg" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#42b883"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#ds-logo-bg)"/>
+  <rect x="8" y="8.5" width="16" height="3.6" rx="1.2" fill="#fff"/>
+  <rect x="8" y="14.2" width="12.5" height="3.6" rx="1.2" fill="#fff" opacity="0.88"/>
+  <rect x="8" y="19.9" width="9" height="3.6" rx="1.2" fill="#fff" opacity="0.72"/>
+</svg>
