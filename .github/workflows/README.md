@@ -10,7 +10,7 @@
 
 1. Fusionner dans `main`.
 2. Actions → **CI/CD Pipeline** → **Run workflow** (branche `main`).
-3. Les checks passent, puis le job deploy : `vercel pull` → `npm run build:vercel` → `vercel deploy --prebuilt --prod`.
+3. Les checks passent, puis le job deploy construit `.vercel/output` et lance `vercel deploy --prebuilt --prod` (sans `vercel pull` : incompatible avec un token Project).
 
 Secrets : `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 

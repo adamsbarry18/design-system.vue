@@ -59,7 +59,7 @@ Un push sur `main` déclenche ce build côté Vercel Git. Déploiement manuel Gi
 
 1. Fusionner dans `main`.
 2. GitHub → **Actions** → **CI/CD Pipeline** → **Run workflow** (branche `main`).
-3. Les checks passent, puis le job deploy lie le projet Vercel, construit, et déploie `--prebuilt --prod`.
+3. Les checks passent, puis le job deploy construit et pousse `--prebuilt --prod`.
 
 Secrets GitHub : `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 

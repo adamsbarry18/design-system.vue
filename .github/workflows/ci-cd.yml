@@ -27,6 +27,7 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_TELEMETRY_DISABLED: '1'
     steps:
       - name: Checkout repository
@@ -48,14 +49,19 @@ jobs:
           [ -n "$VERCEL_ORG_ID" ] || { echo "Secret VERCEL_ORG_ID manquant"; missing=1; }
           [ -n "$VERCEL_PROJECT_ID" ] || { echo "Secret VERCEL_PROJECT_ID manquant"; missing=1; }
           exit "$missing"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
-      - name: Link Vercel project
-        run: node scripts/link-vercel-project.mjs
-
-      - name: Pull Vercel project
-        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Verify Vercel project access
+        run: |
+          url="https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}"
+          code=$(curl -sS -o /tmp/vercel-project.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${VERCEL_TOKEN}" "$url")
+          if [ "$code" != "200" ]; then
+            echo "Impossible d’accéder au projet Vercel (HTTP ${code})."
+            echo "Vérifie VERCEL_TOKEN, VERCEL_ORG_ID (Team ID) et VERCEL_PROJECT_ID."
+            echo "Crée le token ici : https://vercel.com/account/tokens (scope Account ou Team, pas Project)."
+            exit 1
+          fi
+          echo "Accès au projet Vercel OK."
 
       - name: Build demo and Storybook
         run: npm run build:vercel
@@ -64,4 +70,4 @@ jobs:
           STORYBOOK_DISABLE_TELEMETRY: '1'
 
       - name: Deploy to Vercel
-        run: npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }} --yes
+        run: npx vercel deploy --prebuilt --prod --yes
