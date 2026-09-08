@@ -1,10 +1,11 @@
 # GitHub Actions
 
-| Workflow            | Déclencheur                                      | Rôle                                                                           |
-| ------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `pr-validation.yml` | PR vers `main` (hors brouillon), dispatch manuel | format, lint, typecheck, tests, build démo + Storybook (sans packaging Vercel) |
-| `ci-cd.yml`         | Push sur `main`, dispatch manuel                 | Mêmes checks ; **deploy Vercel** uniquement via dispatch depuis `main`         |
-| `checks.yml`        | Réutilisable (`workflow_call`)                   | Pipeline Node/npm                                                              |
+| Workflow                    | Déclencheur                                      | Rôle                                                                           |
+| --------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `pr-validation.yml`         | PR vers `main` (hors brouillon), dispatch manuel | format, lint, typecheck, tests, build démo + Storybook (sans packaging Vercel) |
+| `dependabot-auto-merge.yml` | `PR validation` réussi                           | Squash-merge auto des PRs Dependabot du groupe `minor-and-patch`               |
+| `ci-cd.yml`                 | Push sur `main`, dispatch manuel                 | Mêmes checks ; **deploy Vercel** uniquement via dispatch depuis `main`         |
+| `checks.yml`                | Réutilisable (`workflow_call`)                   | Pipeline Node/npm                                                              |
 
 ## Déploiement
 
