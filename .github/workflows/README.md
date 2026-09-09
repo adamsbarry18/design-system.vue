@@ -9,6 +9,8 @@
 
 ## Déploiement
 
+La prod Vercel n’est **pas** déployée au push sur `main` (`git.deploymentEnabled.main: false` dans `vercel.json`). Les PRs gardent les Preview.
+
 1. Fusionner dans `main`.
 2. Actions → **CI/CD Pipeline** → **Run workflow** (branche `main`).
 3. Les checks passent, puis le job deploy construit `.vercel/output` et lance `vercel deploy --prebuilt --prod` (sans `vercel pull` : incompatible avec un token Project).

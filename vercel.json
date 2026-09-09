@@ -1,6 +1,12 @@
 {
   "buildCommand": "npm run build:static",
   "outputDirectory": "dist",
+  "regions": ["dub1"],
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  },
   "rewrites": [
     { "source": "/storybook", "destination": "/storybook/index.html" },
     { "source": "/storybook/", "destination": "/storybook/index.html" },
