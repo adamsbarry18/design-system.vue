@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { axe } from 'vitest-axe';
+import { runAxe as axe } from '@/test/runAxe';
 import UTextarea from '../UTextarea.vue';
 
 describe('UTextarea', () => {

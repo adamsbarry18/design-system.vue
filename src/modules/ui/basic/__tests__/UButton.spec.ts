@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { axe } from 'vitest-axe';
+import { runAxe as axe } from '@/test/runAxe';
 import { defineComponent, h } from 'vue';
 import UButton from '../UButton.vue';
 

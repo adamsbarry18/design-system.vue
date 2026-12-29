@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { axe } from 'vitest-axe';
+import { runAxe as axe } from '@/test/runAxe';
 import UCallout from '../UCallout.vue';
 
 describe('UCallout', () => {

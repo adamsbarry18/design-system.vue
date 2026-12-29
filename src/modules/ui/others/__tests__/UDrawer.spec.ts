@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { axe } from 'vitest-axe';
+import { runAxe as axe } from '@/test/runAxe';
 import UDrawer from '../UDrawer.vue';
 
 describe('UDrawer', () => {
@@ -26,7 +26,7 @@ describe('UDrawer', () => {
       props: { modelValue: true, title: 'Details', teleport: false },
       slots: { default: '<p>Drawer body</p>' },
     });
-    const results = await axe(wrapper.element);
+    const results = await axe(wrapper.get('.u-drawer-root').element);
     expect(results).toHaveNoViolations();
   });
 });
