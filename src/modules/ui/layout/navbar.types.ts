@@ -2,12 +2,12 @@ export interface NavItem {
   id: string;
   label: string;
   icon?: string;
-  value?: any;
+  value?: unknown;
   type?: 'link' | 'button' | 'search' | 'badge' | 'divider' | 'submenu';
   children?: NavItem[];
   align?: 'left' | 'right';
   action?: string;
-  props?: any;
+  props?: Record<string, unknown>;
   count?: number;
   hidden?: boolean;
 }

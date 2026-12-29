@@ -2,7 +2,7 @@ import { dsT } from '@/lib/i18n';
 
 interface SearchFilter {
   type: string;
-  value: any;
+  value: unknown;
 }
 
 interface SearchFilters {

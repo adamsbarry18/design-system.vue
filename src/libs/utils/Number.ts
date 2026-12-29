@@ -73,7 +73,7 @@ export const currencySymbols: { [key: string]: string } = {
 /**
  * Options for the numberFormat function.
  */
-interface NumberFormatOptions {
+export interface NumberFormatOptions {
   currency?: string;
   precision?: number;
   maxPrecision?: number;

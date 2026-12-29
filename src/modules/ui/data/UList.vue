@@ -374,10 +374,10 @@
   provide('listKey', props.listKey);
   provide('columnVisibility', columnVisibility.value);
   interface OptionalRoute {
-    query: Record<string, any>;
+    query: Record<string, unknown>;
   }
   interface OptionalRouter {
-    replace: (location: { query: Record<string, any> }) => Promise<unknown>;
+    replace: (location: { query: Record<string, unknown> }) => Promise<unknown>;
   }
   const instance = getCurrentInstance();
   const route = (instance?.appContext.config.globalProperties.$route ?? null) as OptionalRoute | null;
@@ -710,7 +710,7 @@
             if (currentPage.value === 1) {
               delete query.page;
               shouldChangeRoute = true;
-            } else if (query.page.toString() !== currentPage.value.toString()) {
+            } else if (String(query.page) !== currentPage.value.toString()) {
               query.page = currentPage.value.toString();
               shouldChangeRoute = true;
             }

@@ -3,6 +3,7 @@ export { default as UCheckboxGroup } from './UCheckboxGroup.vue';
 export { default as UColorPicker } from './UColorPicker.vue';
 export { default as UDatePicker } from './UDatePicker.vue';
 export { default as UEveryXDaysScheduleInput } from './UEveryXDaysScheduleInput.vue';
+export { default as UField } from './UField.vue';
 export { default as UFormInput } from './UFormInput.vue';
 export { default as UMultiDayScheduleInput } from './UMultiDayScheduleInput.vue';
 export { default as UNumberEnumInput } from './UNumberEnumInput.vue';

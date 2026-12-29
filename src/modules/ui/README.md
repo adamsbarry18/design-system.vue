@@ -50,7 +50,7 @@ All UI components use the decoupled i18n layer (`src/lib/i18n.ts`) with built-in
 ## Component Categories
 
 - **basic**: `UButton`, `UMultiActionButton`, `USplitButton`, `ULottiePlayer`
-- **forms**: `UFormInput`, `UTextarea`, `UDatePicker`, `UTimePicker`, `USelectGroup`, `UCheckboxGroup`, `URadio`, `USwitch`, `USlider`, `UColorPicker`, `UTagInput`, `UUploader`, schedule inputs
+- **forms**: `UField`, `UFormInput`, `UTextarea`, `UDatePicker`, `UTimePicker`, `USelectGroup`, `UCheckboxGroup`, `URadio`, `USwitch`, `USlider`, `UColorPicker`, `UTagInput`, `UUploader`, schedule inputs
 - **data**: `UList`, `UListColumn`, `UListPagination`, `UListSelectionActions`, `UEmptyState`, `UStat`, `UTimeline`, `UKpiCard`, `UDataKpiCard`, `URatioKpiCard`, `UDateDisplay`, `UFigure`, `UGridList`, `USortableList`, data services
 - **charts** _(separate subpath, optional ECharts)_: `UBar`, `UCategoryFunnel`, `UDonutChart`, `UDonutKpiCard`, `UFunnel`, `ChartNoData`
 - **editor** _(separate subpath, optional CodeMirror)_: `UCodeEditor`
@@ -58,8 +58,8 @@ All UI components use the decoupled i18n layer (`src/lib/i18n.ts`) with built-in
 - **icons**: 160+ individual SVG Vue components + `IconBase` + opt-in registry helpers
 - **layout**: `UCard`, `UCatalogueCard`, `UContentWrapper`, `UDashboardHeaderCard`, `UDivider`, `UGrid`, `UNavBar`, `UPill`, `UPrinterLayout`, `USectionsWithMenu`
 - **navigation**: `UBreadcrumb`, `UDropdown`, `UTabs`, `UTabPane`, `UContextualMenu`, `UExplorer`, `UVerticalStepper`, `UVerticalSubStepper`, `UWiredVerticalStepper`, `UWizardNav`
-- **notice**: `UBanner`, `UMessage`, `UMessageBox`, `UConfirm`, `UConfirmDelete`, `UPrompt`
-- **others**: `UAvatar`, `UDialog`, `UDrawer`, `UKbd`, `UAccordion`, `UAccordionItem`, `USkeleton`, `UTooltip`, `UBadge`, `UTag`, `UAlertCard`, `UInfo`, `ULoader`, `UPopper`, `UProgressBar`, `USearchBar`, `UCopyToClipboardButton`, `UHelpButton`
+- **notice**: `UBanner`, `UCallout`, `UMessage`, `UMessageBox`, `UConfirm`, `UConfirmDelete`, `UPrompt`
+- **others**: `UAvatar`, `UAvatarGroup`, `UChip`, `UCodeBlock`, `UDialog`, `UDrawer`, `UKbd`, `UAccordion`, `UAccordionItem`, `USkeleton`, `USpinner`, `UTooltip`, `UBadge`, `UTag`, `UAlertCard`, `UInfo`, `ULoader`, `UPopper`, `UProgressBar`, `USearchBar`, `UCopyToClipboardButton`, `UHelpButton`
 
 ## Security & Accessibility Guidelines
 

@@ -15,7 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - CSS `@layer ds.tokens, ds.base, ds.components;` encapsulation and `motion.scss` (`--ds-focus-ring`, `prefers-reduced-motion`).
 - Component & `axe-core` accessibility tests (`UButton`, `URadio`, `UListSelectionActions`), `lib/i18n`, `lib/id`, `StorageService`, and icon registry tests, plus `@storybook/addon-a11y`.
 - CI security & release workflows: `codeql.yml`, `release.yml` (npm OIDC Trusted Publishing + provenance), `npm audit` in `checks.yml`, and Changesets config (`.changeset/config.json`).
-- New accessible, zero-`any`, tree-shakeable components with Storybook stories and `axe-core` tests: `UAvatar`, `UBanner`, `UBreadcrumb`, `UDivider`, `UDrawer`, `UDropdown`, `UEmptyState`, `UKbd`, `USkeleton`, `UStat`, `UTextarea`, and `UTimeline`.
+- New accessible, zero-`any`, tree-shakeable components with Storybook stories and `axe-core` tests: `UAvatar`, `UAvatarGroup`, `UBanner`, `UBreadcrumb`, `UCallout`, `UChip`, `UCodeBlock`, `UDivider`, `UDrawer`, `UDropdown`, `UEmptyState`, `UField`, `UKbd`, `USkeleton`, `USpinner`, `UStat`, `UTextarea`, and `UTimeline`.
 
 ### Changed
 

@@ -37,7 +37,7 @@
 
 <script setup lang="ts">
   import { computed, useSlots } from 'vue';
-  import { checkIsReducedNumberZero, numberFormat } from '@/libs/utils/Number';
+  import { checkIsReducedNumberZero, numberFormat, type NumberFormatOptions } from '@/libs/utils/Number';
   import UInfo from '../others/UInfo.vue';
 
   interface Props {
@@ -48,8 +48,8 @@
     kpiDetailSize?: string;
     previousValue?: number;
     withNumberQualification?: boolean;
-    valueFormatOptions?: Record<string, any>;
-    deltaFormatOptions?: Record<string, any>;
+    valueFormatOptions?: NumberFormatOptions;
+    deltaFormatOptions?: NumberFormatOptions;
     deltaColorFunction?: (delta: number) => string;
   }
 
@@ -81,7 +81,7 @@
 
   // Couleur de la variation selon la valeur delta
   const deltaColor = computed(() => {
-    if (checkIsReducedNumberZero(delta.value, deltaFormatOptions.maxPrecision)) {
+    if (checkIsReducedNumberZero(delta.value, deltaFormatOptions.maxPrecision ?? 1)) {
       return deltaColorFunction(0);
     }
     return deltaColorFunction(delta.value);

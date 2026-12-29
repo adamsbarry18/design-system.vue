@@ -8,15 +8,17 @@ export const DISPLAY_TYPE = {
 } as const;
 export type DisplayType = (typeof DISPLAY_TYPE)[keyof typeof DISPLAY_TYPE];
 
+type NotificationType = '' | 'success' | 'warning' | 'info' | 'error';
+
 interface ShortLivedParams {
   title: string;
   message: string;
-  type?: string;
+  type?: NotificationType;
   duration?: number;
 }
 
 interface PersistentOptions {
-  context?: any;
+  context?: unknown;
   isError?: boolean;
   icon?: string;
 }
@@ -38,10 +40,10 @@ export default class RootNotification {
       type,
       duration,
       offset: 60 + topOffset,
-    } as any);
+    });
   }
 
-  static persistentNotify(title: string, message: string, type = ''): void {
+  static persistentNotify(title: string, message: string, type: NotificationType = ''): void {
     this.shortLivedNotify({ title, message, type, duration: 0 });
   }
 

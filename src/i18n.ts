@@ -167,13 +167,17 @@ configureDsI18n({
   locale: i18n.global.locale.value,
   t: (key, namedOrCount, named) => {
     if (typeof namedOrCount === 'number') {
-      return i18n.global.t(key, namedOrCount, named as any);
+      return i18n.global.t(key, namedOrCount, (named ?? {}) as Record<string, unknown>);
     }
-    return namedOrCount ? i18n.global.t(key, namedOrCount as any) : i18n.global.t(key);
+    return namedOrCount ? i18n.global.t(key, namedOrCount) : i18n.global.t(key);
   },
   te: (key) => i18n.global.te(key),
-  d: (value, format) => (format ? i18n.global.d(value as any, format as any) : i18n.global.d(value as any)),
-  n: (value, formatOrOptions) => i18n.global.n(value, formatOrOptions as any),
+  d: (value, format) =>
+    format ? i18n.global.d(value as Date | number, format as string) : i18n.global.d(value as Date | number),
+  n: (value, formatOrOptions) =>
+    typeof formatOrOptions === 'string'
+      ? i18n.global.n(value, formatOrOptions)
+      : i18n.global.n(value, formatOrOptions ?? {}),
 });
 
 if (import.meta.hot) {

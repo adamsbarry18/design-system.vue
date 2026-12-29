@@ -104,16 +104,18 @@ export const formatEnum = (
   return themeArray.join(', ');
 };
 
-// Type formatter object
-const typeFormater: Record<string, (...args: any[]) => string> = {
-  daterange: formatDateRange,
-  numberrange: formatNumberRange,
-  enum: formatEnum,
+type FormatterFn = (value: never, config: never) => string;
+const typeFormater: Record<string, FormatterFn> = {
+  daterange: formatDateRange as FormatterFn,
+  numberrange: formatNumberRange as FormatterFn,
+  enum: formatEnum as FormatterFn,
 };
 
 // Function to format value to string based on type
 export const formatToString = (value: unknown, config: { type: string; [key: string]: unknown }): string => {
-  return typeFormater.hasOwnProperty(config.type) ? typeFormater[config.type](value, config) : `${value}`;
+  return Object.prototype.hasOwnProperty.call(typeFormater, config.type)
+    ? typeFormater[config.type](value as never, config as never)
+    : `${value}`;
 };
 
 // Function to capitalize the first letter of a string

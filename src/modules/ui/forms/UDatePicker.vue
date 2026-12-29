@@ -30,10 +30,14 @@
   import { dsLogger } from '@/lib/logger';
   import { getDateFormatByLang, getDateTimeFormatByLang } from '@/libs/utils/Date';
 
+  interface PickerInstance {
+    emit: (event: 'pick', value: unknown) => void;
+  }
+
   interface DatePickerShortcut {
     text: string;
     value?: () => Date | Date[];
-    onClick?: (picker: any) => void;
+    onClick?: (picker: PickerInstance) => void;
   }
 
   interface Props {
@@ -108,7 +112,7 @@
       const computedModifier = modifier !== undefined ? modifier : shortcutModifier.value;
       return {
         text: dsT(`commons.date-picker.shortcut.${props.shortcuts}.${key}`),
-        onClick: (picker: any) => {
+        onClick: (picker: PickerInstance) => {
           const date = dayjs();
           const targetDate = dayjs().add(computedModifier * range, 'millisecond');
 
@@ -153,7 +157,7 @@
 
     return Object.keys(shortcuts).map((key) => ({
       text: dsT(`commons.date-picker.shortcut.${shortcutLabel}.${key}`),
-      onClick: (picker: any) => {
+      onClick: (picker: PickerInstance) => {
         const date = dayjs().add(modifier * shortcuts[key].range, 'millisecond');
         picker.emit('pick', date);
         onPickShortcut(key);

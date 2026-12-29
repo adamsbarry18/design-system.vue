@@ -85,14 +85,18 @@
   });
 
   // Propriété calculée pour la fonction de tri
-  const sortMethodFunction = computed<((a: any, b: any) => number) | undefined>(() => {
+  const sortMethodFunction = computed<
+    ((a: Record<string, unknown>, b: Record<string, unknown>) => number) | undefined
+  >(() => {
     if (hasCustomSort.value) {
       return undefined;
     }
-    return props.sortMethod ? (props.sortMethod as (a: any, b: any) => number) : defaultSortMethod;
+    return props.sortMethod
+      ? (props.sortMethod as (a: Record<string, unknown>, b: Record<string, unknown>) => number)
+      : defaultSortMethod;
   });
 
-  const defaultSortMethod = (a: any, b: any): number => {
+  const defaultSortMethod = (a: Record<string, unknown>, b: Record<string, unknown>): number => {
     if (!props.sortProp) return 0;
 
     if (!a.hasOwnProperty(props.sortProp) && !b.hasOwnProperty(props.sortProp)) {
@@ -104,13 +108,15 @@
     if (!b.hasOwnProperty(props.sortProp)) {
       return 1;
     }
-    if (typeof a[props.sortProp] === 'string' && typeof b[props.sortProp] === 'string') {
-      return a[props.sortProp].localeCompare(b[props.sortProp], getDsLocale(), { numeric: true });
+    const aVal = a[props.sortProp];
+    const bVal = b[props.sortProp];
+    if (typeof aVal === 'string' && typeof bVal === 'string') {
+      return aVal.localeCompare(bVal, getDsLocale(), { numeric: true });
     }
-    if (a[props.sortProp] === b[props.sortProp]) {
+    if (aVal === bVal) {
       return 0;
     }
-    return a[props.sortProp] > b[props.sortProp] ? 1 : -1;
+    return String(aVal) > String(bVal) ? 1 : -1;
   };
 
   // Méthode pour activer/désactiver le tri personnalisé

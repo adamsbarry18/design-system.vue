@@ -36,14 +36,19 @@
 
 <script setup lang="ts">
   import { dsT } from '@/lib/i18n';
-  import { computed, PropType } from 'vue';
+  import { computed, type PropType } from 'vue';
   import UInfo from '../others/UInfo.vue';
   import UHelpButton from '../others/UHelpButton.vue';
-  import IconBase from '@/modules/ui/icons/IconBase.vue';
+  import IconBase from '../icons/IconBase.vue';
+
+  interface ConfirmErrorItem {
+    label: string;
+    reason?: string;
+  }
 
   const props = defineProps({
     list: {
-      type: Array as PropType<any[]>,
+      type: Array as PropType<(string | number)[]>,
       default: () => [],
     },
     listTitle: {
@@ -54,7 +59,7 @@
       type: String,
     },
     errorList: {
-      type: Array as PropType<any[]>,
+      type: Array as PropType<ConfirmErrorItem[]>,
       default: () => [],
     },
     errorListTitle: {

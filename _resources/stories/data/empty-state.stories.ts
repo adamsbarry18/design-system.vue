@@ -9,9 +9,15 @@ const meta: Meta<typeof UEmptyState> = {
   args: {
     title: 'No results found',
     description: 'Try adjusting your search or filter criteria to find what you are looking for.',
-    icon: IconEmpty,
     compact: false,
   },
+  render: (args) => ({
+    components: { UEmptyState },
+    setup() {
+      return { args, IconEmpty };
+    },
+    template: `<u-empty-state v-bind="args" :icon="IconEmpty" />`,
+  }),
 };
 
 export default meta;
@@ -23,10 +29,10 @@ export const WithActions: Story = {
   render: (args) => ({
     components: { UEmptyState, UButton },
     setup() {
-      return { args };
+      return { args, IconEmpty };
     },
     template: `
-      <u-empty-state v-bind="args">
+      <u-empty-state v-bind="args" :icon="IconEmpty">
         <template #actions>
           <u-button type="secondary">Reset filters</u-button>
           <u-button type="primary">Create item</u-button>

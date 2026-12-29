@@ -46,15 +46,15 @@
             <u-search-bar
               v-else-if="item.type === 'search'"
               v-bind="item.props"
-              :overflow-side-show="item.props?.overflowSideShow"
+              :overflow-side-show="Boolean(item.props?.overflowSideShow)"
               @search="handleActionClick(item.action, $event)"
               @update:model-value="handleActionClick(item.action + '-update', $event)"
               class="top-nav-search-bar"
             />
             <u-badge
               v-else-if="item.type === 'badge'"
-              :icon="item.icon"
-              :count="item.count"
+              :icon="item.icon ?? ''"
+              :count="item.count ?? 0"
               v-bind="item.props"
               @click="handleActionClick(item.action)"
               class="action-item"
@@ -224,7 +224,7 @@
     }
   };
 
-  const handleActionClick = (action?: string, value?: any) => {
+  const handleActionClick = (action?: string, value?: unknown) => {
     if (action) {
       emit('action-click', action, value);
     }

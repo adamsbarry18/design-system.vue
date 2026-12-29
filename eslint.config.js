@@ -52,6 +52,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['_resources/stories/**/*.{js,ts,vue}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
     files: ['src/modules/ui/**/*.{vue,ts}'],
     ignores: ['src/modules/ui/index.ts', 'src/modules/ui/**/index.ts'],
     rules: {

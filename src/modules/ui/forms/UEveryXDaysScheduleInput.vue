@@ -16,7 +16,7 @@
   interface Props {
     value: string | null;
     disabled?: boolean;
-    options?: Record<string, any>;
+    options?: Record<string, unknown>;
     timezone?: string;
   }
 

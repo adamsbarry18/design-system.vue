@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, type CSSProperties } from 'vue';
 
   // Interface pour les props avec typage TypeScript
   interface Props {
@@ -51,16 +51,16 @@
     return `${props.indeterminate ? 35 : props.percentage || 0}, 100`;
   });
 
-  const circleBgStyle = computed(() => {
-    const style: any = {};
+  const circleBgStyle = computed<CSSProperties>(() => {
+    const style: CSSProperties = {};
     style.strokeWidth = props.strokeSizeFactor
       ? props.strokeWidth * props.strokeSizeFactor
       : props.strokeWidth;
     return style;
   });
 
-  const circleStyle = computed(() => {
-    const style: any = {
+  const circleStyle = computed<CSSProperties>(() => {
+    const style: CSSProperties = {
       stroke: props.strokeColor,
     };
     style.strokeWidth = props.strokeSizeFactor

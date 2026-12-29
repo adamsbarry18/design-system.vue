@@ -226,7 +226,7 @@ export const initializeDateLocale = (lang: string): void => {
  * @param date Date to validate.
  * @returns True if the date is a valid Date object and not NaN, false otherwise.
  */
-export const isDateValid = (date: any): boolean => {
+export const isDateValid = (date: unknown): date is Date => {
   if (date instanceof Date) {
     return !isNaN(date.getTime());
   }

@@ -49,7 +49,7 @@
     emit('clear-filters');
   };
 
-  const formatDataType = (value: any, key: string) => {
+  const formatDataType = (value: unknown, key: string) => {
     const config = props.filterConfig[key];
     return formatToString(value, config);
   };

@@ -18,7 +18,7 @@ export function createDesignSystem(options: DesignSystemOptions = {}): Plugin {
         configureDsI18n(options.i18n);
       }
 
-      const globals = app.config.globalProperties;
+      const globals = app.config.globalProperties as Record<string, unknown>;
       if (typeof globals.$t !== 'function') {
         globals.$t = dsT;
       }
