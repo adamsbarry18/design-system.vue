@@ -1,0 +1,20 @@
+[
+  {
+    "name": "UButton (tree-shaken, no icons/charts)",
+    "path": "dist/modules/ui/basic/UButton.vue.js",
+    "limit": "5 kB",
+    "import": "{ default as UButton }",
+    "ignore": ["vue", "element-plus"]
+  },
+  {
+    "name": "Basic category entry",
+    "path": "dist/modules/ui/basic/index.js",
+    "limit": "12 kB",
+    "ignore": ["vue", "element-plus"]
+  },
+  {
+    "name": "Theme stylesheet (without bundled fonts)",
+    "path": "dist/theme.css",
+    "limit": "10 kB"
+  }
+]

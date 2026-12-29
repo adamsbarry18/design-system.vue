@@ -1,4 +1,4 @@
-export function debounce<T extends (...args: any[]) => any>(
+export function debounce<T extends (...args: never[]) => unknown>(
   func: T,
   wait: number,
   immediate: boolean = false
@@ -13,7 +13,7 @@ export function debounce<T extends (...args: any[]) => any>(
           if (result instanceof Promise) {
             result.then(resolve).catch(reject);
           } else {
-            resolve(result);
+            resolve(result as ReturnType<T>);
           }
         } catch (err) {
           reject(err);

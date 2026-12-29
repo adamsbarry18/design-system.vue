@@ -38,7 +38,7 @@
 
   const props = defineProps({
     modelValue: {
-      type: Array as PropType<any[] | null>,
+      type: Array as PropType<(Date | null)[] | null>,
       default: null,
     },
     config: {

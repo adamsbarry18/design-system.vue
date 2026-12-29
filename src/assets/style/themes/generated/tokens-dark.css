@@ -1,0 +1,24 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+html.dark, html.dark-theme, html[data-theme="dark"], body.dark {
+  --semantic-surface-canvas: #141414;
+  --semantic-surface-default: #1c1c1c;
+  --semantic-surface-subtle: #262626;
+  --semantic-text-primary: #f2f2f2;
+  --semantic-text-secondary: #c6c6c6;
+  --semantic-text-placeholder: #9e9e9e;
+  --semantic-text-disabled: #a8a8a8;
+  --semantic-text-link: var(--color-blue-300);
+  --semantic-text-link-hover: var(--color-blue-200);
+  --semantic-text-on-primary: var(--color-white);
+  --semantic-text-on-success: var(--color-white);
+  --semantic-text-on-warning: var(--color-white);
+  --semantic-text-on-error: var(--color-white);
+  --semantic-status-active: var(--color-blue-700);
+  --semantic-status-success: var(--color-green-700);
+  --semantic-status-warning: var(--color-orange-700);
+  --semantic-status-error: var(--color-red-800);
+  --semantic-focus-color: var(--color-blue-300);
+}

@@ -19,7 +19,7 @@
 <script setup lang="ts">
   import { ref } from 'vue';
   import IconBase from '../icons/IconBase.vue';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
   defineProps({
     closeable: {
       type: Boolean,
@@ -35,7 +35,7 @@
     },
     label: {
       type: String,
-      default: i18n.global.t('commons.form.clear'),
+      default: () => dsT('commons.form.clear'),
     },
   });
 

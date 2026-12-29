@@ -64,7 +64,7 @@
     steps: {
       type: Array as PropType<Step[]>,
       required: true,
-      validator: (value: any) => {
+      validator: (value: Step[]) => {
         let isValid = true;
         value.forEach((step: Step) => {
           const { id, label, message, status, sublabel, substeps } = step;

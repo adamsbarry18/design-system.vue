@@ -41,23 +41,25 @@
         'max-height': maxHeight,
       }"
     >
-      <icon-base
+      <button
         v-if="closable && !closeIconOutside"
-        icon="icon-cross"
-        class="u-dialog-close -button-like"
-        size="24"
-        color="var(--color-neutral-700)"
+        type="button"
+        class="u-dialog-close u-dialog-icon-btn -button-like"
+        :aria-label="$t('commons.form.cancel')"
         @click.stop="closeDialog"
-      />
-      <icon-base
+      >
+        <icon-base icon="icon-cross" size="24" color="var(--color-neutral-700)" />
+      </button>
+      <button
         v-if="hasBackButton"
-        icon="icon-arrow-back"
-        class="u-dialog-back -button-like"
-        size="24"
-        color="var(--color-neutral-700)"
+        type="button"
+        class="u-dialog-back u-dialog-icon-btn -button-like"
         :title="$t('commons.form.back')"
+        :aria-label="$t('commons.form.back')"
         @click.stop="onBack"
-      />
+      >
+        <icon-base icon="icon-arrow-back" size="24" color="var(--color-neutral-700)" />
+      </button>
       <u-help-button v-if="$slots.help" class="u-dialog-help">
         <slot name="help" />
       </u-help-button>
@@ -71,9 +73,15 @@
         <slot name="footer" />
       </div>
     </div>
-    <div v-if="closable && closeIconOutside" class="u-dialog-close-outside" @click="closeDialog">
+    <button
+      v-if="closable && closeIconOutside"
+      type="button"
+      class="u-dialog-close-outside u-dialog-icon-btn"
+      :aria-label="$t('commons.form.cancel')"
+      @click="closeDialog"
+    >
       <icon-base color="var(--color-neutral-700)" icon="icon-cross" size="24" />
-    </div>
+    </button>
   </el-dialog>
 </template>
 
@@ -236,6 +244,22 @@
         padding: 20px 0;
       }
 
+      .u-dialog-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        padding: 4px;
+        min-width: 24px;
+        min-height: 24px;
+        border-radius: 4px;
+        &:focus-visible {
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
+        }
+      }
       .u-dialog-close {
         position: absolute;
         top: 17px;
@@ -268,7 +292,7 @@
 
     .u-dialog-close-outside {
       align-items: center;
-      background-color: var(--color-white);
+      background-color: var(--color-background-white);
       border-radius: 40px;
       border: 1px solid var(--color-neutral-300);
       cursor: pointer;
@@ -280,6 +304,10 @@
       position: absolute;
       right: calc(-1 * 40px / 2);
       top: calc(-1 * 40px / 2);
+      &:focus-visible {
+        outline: var(--ds-focus-ring);
+        outline-offset: var(--ds-focus-offset);
+      }
     }
   }
 </style>

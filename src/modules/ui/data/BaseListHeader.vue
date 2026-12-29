@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onMounted } from 'vue';
+  import { computed } from 'vue';
   import BaseListSearchBar from './BaseListSearchBar.vue';
   import UFilter from '../filter/UFilter.vue';
   import USelectGroup from '../forms/USelectGroup.vue';
@@ -110,9 +110,6 @@
   function onFilterChange() {
     emit('filter-change');
   }
-  onMounted(() => {
-    console.log('list service data: ', props.listService?.data);
-  });
   defineExpose({ showCounts });
 </script>
 

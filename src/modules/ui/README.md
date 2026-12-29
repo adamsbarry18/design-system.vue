@@ -1,257 +1,79 @@
-# UI Design System
+# UI Component Library (`src/modules/ui`)
 
-A comprehensive Vue.js 3 design system built on **Element Plus** with **SCSS** styling and **Composition API**. This modular component library provides 100+ reusable components for building modern web applications.
+Modular Vue 3 component library (**116** UI components + **164** tree-shakeable SVG icons) designed for tree-shaking, accessibility (WCAG 2.2 AA), and zero framework lock-in beyond Vue 3 + Element Plus.
 
-## 🎨 Component Categories
+## Importing Components
 
-### Basic Components
-
-- **UButton** - Primary, secondary, tertiary buttons with icons and states
-- **UMultiActionButton** - Button with multiple action options
-- **USplitButton** - Button with dropdown actions
-- **ULottiePlayer** - Lottie animation player
-
-### Form Components
-
-- **UFormInput** - Universal form input with validation
-- **UDatePicker** - Date selection component
-- **USelectGroup** - Dropdown selection with grouping
-- **UCheckboxGroup** - Checkbox group management
-- **URadio** - Radio button group
-- **USwitch** - Toggle switch component
-- **USlider** - Range slider
-- **UColorPicker** - Color selection
-- **UTagInput** - Tag input with autocomplete
-- **UUploader** - File upload component
-
-### Data Components
-
-- **UList** - Advanced list with sorting, filtering, pagination
-- **UKpiCard** - Key Performance Indicator cards
-- **UBar** - Bar chart component
-- **UDonutChart** - Donut chart component
-- **UFunnel** - Funnel chart component
-- **UFigure** - Data figure display
-- **UDateDisplay** - Date formatting component
-
-### Navigation Components
-
-- **UTabs** - Tab navigation
-- **UContextualMenu** - Context menu
-- **UVerticalStepper** - Step-by-step navigation
-- **UExplorer** - File/folder explorer
-- **UWizardNav** - Wizard navigation
-
-### Layout Components
-
-- **UCard** - Content card container
-- **UGrid** - CSS Grid layout
-- **UNavBar** - Navigation bar
-- **UContentWrapper** - Page content wrapper
-- **USectionsWithMenu** - Layout with sidebar menu
-
-### Notice Components
-
-- **UMessage** - Toast notifications
-- **UMessageBox** - Modal message boxes
-- **UConfirm** - Confirmation dialogs
-- **UConfirmDelete** - Delete confirmation
-
-## 🚀 Usage Examples
-
-### 1. Basic Form with Validation
-
-```vue
-<template>
-  <u-card>
-    <u-form-input
-      v-model="user.name"
-      label="Full Name"
-      placeholder="Enter your full name"
-      :validator="validateName"
-      type="string"
-    />
-
-    <u-form-input
-      v-model="user.email"
-      label="Email"
-      placeholder="Enter your email"
-      type="email"
-      :error="emailError"
-    />
-
-    <u-button type="primary" @click="saveUser"> Save User </u-button>
-  </u-card>
-</template>
-
-<script setup lang="ts">
-  import { ref } from 'vue';
-  import { UCard, UFormInput, UButton } from '@/modules/ui';
-
-  const user = ref({ name: '', email: '' });
-  const emailError = ref('');
-
-  const validateName = (value: string) => {
-    return value.length < 2 ? 'Name must be at least 2 characters' : null;
-  };
-
-  const saveUser = () => {
-    // Save logic here
-  };
-</script>
-```
-
-### 2. Data List with Filtering and Pagination
-
-```vue
-<template>
-  <u-list
-    :data="users"
-    :loading="loading"
-    entity-label-key="users.list.header"
-    :filter-config="filterConfig"
-    @filter-change="onFilterChange"
-  >
-    <u-list-column column-key="name" :label="$t('users.name')" sortable sort-prop="name" />
-
-    <u-list-column column-key="email" :label="$t('users.email')" sortable sort-prop="email" />
-
-    <u-list-column column-key="status" :label="$t('users.status')" width="120">
-      <template #default="{ row }">
-        <u-badge :type="row.status === 'active' ? 'success' : 'warning'">
-          {{ row.status }}
-        </u-badge>
-      </template>
-    </u-list-column>
-  </u-list>
-</template>
-
-<script setup lang="ts">
-  import { ref } from 'vue';
-  import { UList, UListColumn, UBadge } from '@/modules/ui';
-
-  const users = ref([]);
-  const loading = ref(false);
-
-  const filterConfig = {
-    name: { type: 'string', label: 'Name' },
-    status: { type: 'enum', options: ['active', 'inactive'] },
-  };
-
-  const onFilterChange = (filters) => {
-    // Apply filters logic
-  };
-</script>
-```
-
-### 3. Dashboard with KPI Cards and Charts
-
-```vue
-<template>
-  <div class="dashboard">
-    <div class="kpi-row">
-      <u-kpi-card
-        :value="totalUsers"
-        :label="$t('dashboard.total-users')"
-        icon="icon-users"
-        trend="+12%"
-        trend-positive
-      />
-
-      <u-kpi-card
-        :value="activeUsers"
-        :label="$t('dashboard.active-users')"
-        icon="icon-user-check"
-        trend="+5%"
-        trend-positive
-      />
-    </div>
-
-    <div class="chart-row">
-      <u-card>
-        <u-bar :data="userGrowthData" :options="chartOptions" title="User Growth" />
-      </u-card>
-
-      <u-card>
-        <u-donut-chart :data="userStatusData" :options="donutOptions" title="User Status Distribution" />
-      </u-card>
-    </div>
-  </div>
-</template>
-
-<script setup lang="ts">
-  import { ref } from 'vue';
-  import { UKpiCard, UCard, UBar, UDonutChart } from '@/modules/ui';
-
-  const totalUsers = ref(1250);
-  const activeUsers = ref(890);
-
-  const userGrowthData = ref([
-    { month: 'Jan', users: 100 },
-    { month: 'Feb', users: 150 },
-    { month: 'Mar', users: 200 },
-  ]);
-
-  const userStatusData = ref([
-    { label: 'Active', value: 70, color: '#4CAF50' },
-    { label: 'Inactive', value: 30, color: '#FF9800' },
-  ]);
-
-  const chartOptions = {
-    // Chart configuration
-  };
-
-  const donutOptions = {
-    // Donut chart configuration
-  };
-</script>
-```
-
-## 📦 Installation
+For external consumers, import from the package subpaths:
 
 ```ts
-import { UButton } from '@/modules/ui/basic';
-import { UFormInput } from '@/modules/ui/forms';
-import { UList } from '@/modules/ui/data';
-import { UBar } from '@/modules/ui/charts';
+import { UButton } from 'design-system.vue/basic';
+import { UField, URadio, UTextarea } from 'design-system.vue/forms';
+import { UList, UEmptyState, UStat, UTimeline } from 'design-system.vue/data';
+import { UBreadcrumb, UDropdown } from 'design-system.vue/navigation';
+import { UBanner, UCallout } from 'design-system.vue/notice';
+import { UAvatar, UChip, UCodeBlock, UDrawer, USkeleton, USpinner } from 'design-system.vue/others';
+import { UBar, UDonutChart } from 'design-system.vue/charts'; // Optional (ECharts)
+import { UCodeEditor } from 'design-system.vue/editor'; // Optional (CodeMirror)
+import { IconEdit } from 'design-system.vue/icons';
 ```
 
-The public barrel `@/modules/ui` remains available for Storybook and app code. **Inside `src/modules/ui`, never import that barrel** — use the component file (relative path). Vue SFCs in a barrel are not tree-shaken; a circular import of the barrel would pull ECharts (~1 MB) into every screen.
+Inside this repository (`src/modules/ui/**`), **never import the barrel `@/modules/ui`** (enforced by ESLint). Use relative file imports to preserve tree-shaking.
 
-Charts (`UBar`, `UFunnel`, `UDonutChart`, …) live in `@/modules/ui/charts` and register ECharts locally. The demo app does not load them.
+## Icons (Tree-shakeable vs Opt-in Registry)
 
-## 🎯 Key Features
+Recommended (tree-shakeable):
 
-- **Element Plus Based** - Built on top of Element Plus components
-- **Vue 3 Composition API** - Modern Vue.js development patterns
-- **SCSS Styling** - Customizable theming with CSS variables
-- **TypeScript Support** - Full type safety and IntelliSense
-- **Responsive Design** - Mobile-first approach
-- **Accessibility** - WCAG compliant components
-- **Internationalization** - i18n ready with vue-i18n
+```vue
+<script setup lang="ts">
+  import { UButton } from 'design-system.vue/basic';
+  import { IconEdit } from 'design-system.vue/icons';
+</script>
 
-## 🔧 Customization
-
-The design system uses CSS custom properties for theming:
-
-```scss
-:root {
-  --color-primary: #409eff;
-  --color-success: #67c23a;
-  --color-warning: #e6a23c;
-  --color-danger: #f56c6c;
-  --color-neutral-100: #ffffff;
-  --color-neutral-700: #606266;
-  --color-neutral-900: #303133;
-}
+<template>
+  <UButton type="primary" :icon="IconEdit">Edit</UButton>
+</template>
 ```
 
-## 📚 Documentation
+Optional string lookup:
 
-For detailed component documentation and examples, run Storybook:
+```ts
+import { registerIcons, IconEdit } from 'design-system.vue/icons';
 
-```bash
-npm run storybook
+registerIcons({ IconEdit });
 ```
 
-Visit `http://localhost:6006` to explore all components interactively.
+## Optional i18n Setup
+
+All UI components use the decoupled i18n layer (`src/lib/i18n.ts`) with built-in EN/FR defaults (`$t`, `$te`, `$d`, `$n`):
+
+- **Without `vue-i18n`**: call `app.use(createDesignSystem({ i18n: { locale: 'en' } }))`.
+- **With `vue-i18n`**: bridge your host instance with `configureDsI18n({ t, te, d, n })`, `bindDsLocaleGetter(...)`, and `bindDsLocaleSetter(...)`.
+
+## Component Categories
+
+- **basic**: `UButton`, `UMultiActionButton`, `USplitButton`, `ULottiePlayer`
+- **forms**: `UField`, `UFormInput`, `UTextarea`, `UDatePicker`, `UTimePicker`, `USelectGroup`, `UCheckboxGroup`, `URadio`, `USwitch`, `USlider`, `UColorPicker`, `UTagInput`, `UUploader`, `UCascaderInput`, `UNumberInput`, `UNumberEnumInput`, `UPasswordInput`, `UToggleButton`, schedule inputs
+- **data**: `UList`, `UListColumn`, `UListColumnSettings`, `UListPagination`, `UListRowButtons`, `UListSelectionActions`, `BaseList`, `BaseListHeader`, `BaseListSearchBar`, `UEmptyState`, `UStat`, `UTimeline`, `UKpiCard`, `UDataKpiCard`, `URatioKpiCard`, `UConfidenceIndicator`, `UDateDisplay`, `UDonutGauge`, `UFigure`, `UGridList`, `USortableList`, data services
+- **charts** _(separate subpath, optional ECharts)_: `UBar`, `UCategoryFunnel`, `UDonutChart`, `UDonutKpiCard`, `UFunnel`, `ChartNoData`
+- **editor** _(separate subpath, optional CodeMirror)_: `UCodeEditor`
+- **filter**: `UFilter`, `UFilterItem`, `UFilterItemBool`, `UFilterItemDatePicker`, `UFilterItemEnum`, `UFilterItemNumberrange`, `UFilterResume`, `UTagListFilter`
+- **icons**: 164 individual SVG Vue components + `IconBase` + opt-in registry helpers (`registerIcon`, `registerIcons`, `resolveIcon`, `hasIcon`, `clearIconRegistry`, `normalizeIconName`)
+- **layout**: `UCard`, `UCatalogueCard`, `UContentWrapper`, `UDashboardHeaderCard`, `UDivider`, `UGrid`, `UIndexedSection`, `UNavBar`, `UPill`, `UPrinterLayout`, `USectionsWithMenu`
+- **navigation**: `UBreadcrumb`, `UDropdown`, `UTabs`, `UTabPane`, `UContextualMenu`, `UExplorer`, `UVerticalStepper`, `UVerticalSubStepper`, `UWiredVerticalStepper`, `UWizardNav`
+- **notice**: `UBanner`, `UCallout`, `UMessage`, `UMessageBox`, `UConfirm`, `UConfirmDelete`, `UPrompt`
+- **others**: `UAvatar`, `UAvatarGroup`, `UChip`, `UCodeBlock`, `UDialog`, `UDrawer`, `UKbd`, `UAccordion`, `UAccordionItem`, `UActionButtonBar`, `UAlertCard`, `UBadge`, `UCascaderMenu`, `UColorInitials`, `UCopyToClipboardButton`, `UDismissable`, `UEntityTagSummary`, `UHelpButton`, `UInfo`, `ULoader`, `UPopper`, `UProgressBar`, `UPulser`, `URate`, `USearchBar`, `UShortcutSubscriber`, `USkeleton`, `USpinner`, `UTag`, `UTooltip`
+
+## Design Tokens & Styling
+
+- Source tokens live in `tokens/*.tokens.json` (W3C DTCG 2025.10).
+- Run `npm run tokens:build` to regenerate `src/assets/style/themes/generated/tokens-{light,dark}.css` (ignored by Prettier).
+- Run `npm run validate:contrast` to verify all WCAG 2.2 AA contrast pairs in light and dark modes.
+- Styles are encapsulated with `@layer ds.tokens, ds.base, ds.components;` via Sass `meta.load-css`.
+
+## Security & Accessibility Guidelines
+
+- **No `v-html`**: enforced by ESLint (`vue/no-v-html: 'error'`). Use named slots (e.g. `#option-info` on `URadio`) or `<i18n-t>`.
+- **Semantic HTML & ARIA**: use native `<button type="button">` for actions, provide `aria-label` on icon-only controls, manage focus on dialogs/drawers/menus, and use `:focus-visible` with `--ds-focus-ring`.
+- **Reduced motion**: respect `@media (prefers-reduced-motion: reduce)` for animations and transitions.
+- **Automated testing**: cover new components with Vitest + `@vue/test-utils` + `vitest-axe` (`toHaveNoViolations()`).

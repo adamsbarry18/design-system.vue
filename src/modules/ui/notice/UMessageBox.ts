@@ -6,7 +6,7 @@ async function uMessageBox(optionsParam: ElMessageBoxOptions = {}): Promise<Mess
   if (!options.customClass) {
     options.customClass = 'u-msg-box';
   } else {
-    options.customClass += 'u-msg-box';
+    options.customClass = `${options.customClass} u-msg-box`;
   }
 
   return ElMessageBox(options);

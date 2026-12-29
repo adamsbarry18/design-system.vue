@@ -7,7 +7,7 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import { isDateValid } from '@/libs/utils/Date';
-  import { useI18n } from 'vue-i18n';
+  import { dsD } from '@/lib/i18n';
 
   interface Props {
     date: string | number | Date;
@@ -15,9 +15,6 @@
   }
 
   const props = defineProps<Props>();
-
-  // On récupère la fonction de formatage des dates via vue-i18n
-  const { d: formatDate } = useI18n();
 
   // On crée un objet Date à partir de la prop date
   const dateObject = computed(() => new Date(props.date));
@@ -27,7 +24,7 @@
     if (!props.date || !isDateValid(dateObject.value)) {
       return '-';
     }
-    return formatDate(dateObject.value, props.i18nFormat || 'middle');
+    return dsD(dateObject.value, props.i18nFormat || 'middle');
   });
 </script>
 

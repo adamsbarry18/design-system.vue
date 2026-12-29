@@ -8,15 +8,17 @@ export const DISPLAY_TYPE = {
 } as const;
 export type DisplayType = (typeof DISPLAY_TYPE)[keyof typeof DISPLAY_TYPE];
 
+type NotificationType = '' | 'success' | 'warning' | 'info' | 'error';
+
 interface ShortLivedParams {
   title: string;
   message: string;
-  type?: string;
+  type?: NotificationType;
   duration?: number;
 }
 
 interface PersistentOptions {
-  context?: any;
+  context?: unknown;
   isError?: boolean;
   icon?: string;
 }
@@ -30,22 +32,18 @@ interface NotifyParams extends ShortLivedParams {
 
 export default class RootNotification {
   static shortLivedNotify({ title, message, type = '', duration = 4500 }: ShortLivedParams): void {
-    const stonlyTopBannerHeight = parseInt(
-      getCssVariable('--stonly-banner-top-sticky-margin') ||
-        getCssVariable('--stonly-banner-top-margin') ||
-        '0',
-      10
-    );
+    const rawTopOffset = parseInt(getCssVariable('--ds-top-offset') || '0', 10);
+    const topOffset = Number.isNaN(rawTopOffset) ? 0 : rawTopOffset;
     ElNotification({
       title,
       message,
       type,
       duration,
-      offset: 60 + stonlyTopBannerHeight,
-    } as any);
+      offset: 60 + topOffset,
+    });
   }
 
-  static persistentNotify(title: string, message: string, type = ''): void {
+  static persistentNotify(title: string, message: string, type: NotificationType = ''): void {
     this.shortLivedNotify({ title, message, type, duration: 0 });
   }
 

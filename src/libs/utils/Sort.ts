@@ -1,20 +1,21 @@
-export const getValueByPath = (object: any, prop: string = ''): any => {
+export const getValueByPath = (object: unknown, prop: string = ''): unknown => {
   const paths: string[] = prop.split('.');
-  let current: any = object;
-  let result: any = null;
+  let current: unknown = object;
+  let result: unknown = null;
   for (let i = 0, len = paths.length; i < len; i++) {
     const path = paths[i];
-    if (!current) break;
+    if (!current || typeof current !== 'object') break;
+    const record = current as Record<string, unknown>;
     if (i === len - 1) {
-      result = current[path];
+      result = record[path];
       break;
     }
-    current = current[path];
+    current = record[path];
   }
   return result;
 };
 
-const isObject = (obj: any): obj is Record<string, any> => {
+const isObject = (obj: unknown): obj is Record<string, unknown> => {
   return obj !== null && typeof obj === 'object';
 };
 
@@ -27,8 +28,8 @@ export function orderBy<T>(
   sortMethod?: SortMethod<T>,
   sortByParam?:
     | string
-    | ((value: T, index: number, array: T[]) => any)
-    | Array<string | ((value: T, index: number, array: T[]) => any)>
+    | ((value: T, index: number, array: T[]) => unknown)
+    | Array<string | ((value: T, index: number, array: T[]) => unknown)>
 ): T[] {
   if (!sortKey && !sortMethod && (!sortByParam || (Array.isArray(sortByParam) && sortByParam.length === 0))) {
     return array;
@@ -44,9 +45,9 @@ export function orderBy<T>(
   // getKey: if no custom sort method is provided, build a key based on sortByParam or sortKey.
   const getKey = sortMethod
     ? null
-    : function (value: T, index: number): any[] {
+    : function (value: T, index: number): unknown[] {
         if (sortByParam) {
-          let sortByArr: Array<string | ((value: T, index: number, array: T[]) => any)>;
+          let sortByArr: Array<string | ((value: T, index: number, array: T[]) => unknown)>;
           if (!Array.isArray(sortByParam)) {
             sortByArr = [sortByParam];
           } else {
@@ -59,10 +60,10 @@ export function orderBy<T>(
             return by(value, index, array);
           });
         }
-        let currentValue: any = value;
+        let currentValue: unknown = value;
         if (sortKey !== '$key') {
-          if (isObject(value) && '$value' in (value as Record<string, unknown>)) {
-            currentValue = (value as any).$value;
+          if (isObject(value) && '$value' in value) {
+            currentValue = value.$value;
           }
         }
         return [isObject(currentValue) ? getValueByPath(currentValue, sortKey as string) : currentValue];
@@ -71,7 +72,7 @@ export function orderBy<T>(
   type Wrapper = {
     value: T;
     index: number;
-    key: any[] | null;
+    key: unknown[] | null;
   };
 
   const wrappers: Wrapper[] = array.map((value, index) => ({
@@ -86,10 +87,12 @@ export function orderBy<T>(
     }
     if (a.key && b.key) {
       for (let i = 0, len = a.key.length; i < len; i++) {
-        if (a.key[i] < b.key[i]) {
+        const left = a.key[i] as string | number;
+        const right = b.key[i] as string | number;
+        if (left < right) {
           return -1;
         }
-        if (a.key[i] > b.key[i]) {
+        if (left > right) {
           return 1;
         }
       }

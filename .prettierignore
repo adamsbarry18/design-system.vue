@@ -4,3 +4,4 @@ coverage
 storybook-static
 .vercel
 package-lock.json
+src/assets/style/themes/generated

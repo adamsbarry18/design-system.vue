@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import i18n from '@/i18n';
+import { dsD, dsT } from '@/lib/i18n';
 
 // Function to validate email
 export const isValidEmail = (email: string): boolean => {
@@ -23,10 +23,10 @@ export function formatBool(
   config: { trueLabel?: string; falseLabel?: string }
 ): string {
   if (value === true) {
-    return config.trueLabel ?? i18n.global.t('commons.yes');
+    return config.trueLabel ?? dsT('commons.yes');
   }
   if (value === false) {
-    return config.falseLabel ?? i18n.global.t('commons.no');
+    return config.falseLabel ?? dsT('commons.no');
   }
   return '-';
 }
@@ -81,13 +81,13 @@ export const formatDateRange = (value: [Date | null, Date | null]): string => {
   }
   if (value[1] === null) {
     const date = value[0] ? new Date(value[0]) : new Date();
-    return `${i18n.global.t('commons.after')} ${i18n.global.d(date, 'short')}`;
+    return `${dsT('commons.after')} ${dsD(date, 'short')}`;
   }
   if (value[0] === null) {
     const date = value[1] ? new Date(value[1]) : new Date();
-    return `${i18n.global.t('commons.before')} ${i18n.global.d(date, 'short')}`;
+    return `${dsT('commons.before')} ${dsD(date, 'short')}`;
   }
-  return `${i18n.global.d(new Date(value[0]), 'short')} - ${i18n.global.d(new Date(value[1]), 'short')}`;
+  return `${dsD(new Date(value[0]), 'short')} - ${dsD(new Date(value[1]), 'short')}`;
 };
 
 // Function to format an enum value
@@ -98,23 +98,24 @@ export const formatEnum = (
   const themeArray =
     value.length > 0
       ? value.map(
-          (x) =>
-            config.options.find((y) => y.value === x)?.label || i18n.global.t('commons.filter-invalid-value')
+          (x) => config.options.find((y) => y.value === x)?.label || dsT('commons.filter-invalid-value')
         )
       : ['-'];
   return themeArray.join(', ');
 };
 
-// Type formatter object
-const typeFormater: Record<string, (...args: any[]) => string> = {
-  daterange: formatDateRange,
-  numberrange: formatNumberRange,
-  enum: formatEnum,
+type FormatterFn = (value: never, config: never) => string;
+const typeFormater: Record<string, FormatterFn> = {
+  daterange: formatDateRange as FormatterFn,
+  numberrange: formatNumberRange as FormatterFn,
+  enum: formatEnum as FormatterFn,
 };
 
 // Function to format value to string based on type
 export const formatToString = (value: unknown, config: { type: string; [key: string]: unknown }): string => {
-  return typeFormater.hasOwnProperty(config.type) ? typeFormater[config.type](value, config) : `${value}`;
+  return Object.prototype.hasOwnProperty.call(typeFormater, config.type)
+    ? typeFormater[config.type](value as never, config as never)
+    : `${value}`;
 };
 
 // Function to capitalize the first letter of a string
@@ -125,7 +126,7 @@ export const capitalize = (text: string): string => {
 // Function to format date for graph axis
 export const dateGraphAxisFormatter = (value: string): string => {
   const date = new Date(value);
-  const label = capitalize(i18n.global.d(date, 'monthYear'));
+  const label = capitalize(dsD(date, 'monthYear'));
   if (dayjs(date).get('month') !== 0) {
     return label.split(' ')[0];
   }

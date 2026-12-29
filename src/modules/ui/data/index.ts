@@ -5,6 +5,7 @@ export { default as UConfidenceIndicator } from './UConfidenceIndicator.vue';
 export { default as UDataKpiCard } from './UDataKpiCard.vue';
 export { default as UDateDisplay } from './UDateDisplay.vue';
 export { default as UDonutGauge } from './UDonutGauge.vue';
+export { default as UEmptyState } from './UEmptyState.vue';
 export { default as UFigure } from './UFigure.vue';
 export { default as UGridList } from './UGridList.vue';
 export { default as UKpiCard } from './UKpiCard.vue';
@@ -16,5 +17,7 @@ export { default as UListRowButtons } from './UListRowButtons.vue';
 export { default as UListSelectionActions } from './UListSelectionActions.vue';
 export { default as URatioKpiCard } from './URatioKpiCard.vue';
 export { default as USortableList } from './USortableList.vue';
+export { default as UStat } from './UStat.vue';
+export { default as UTimeline } from './UTimeline.vue';
 
 export * from './services';

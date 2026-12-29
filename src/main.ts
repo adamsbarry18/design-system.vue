@@ -4,6 +4,11 @@ import App from './App.vue';
 import i18n from '@/i18n';
 import router from '@/router';
 import corePlugins from './plugins/core';
+import * as allIcons from '@/modules/ui/icons';
+import { registerIcons } from '@/modules/ui/icons/registry';
+
+// Opt-in registration for string-based icons in the demo application.
+registerIcons(allIcons);
 
 const app = createApp(App);
 

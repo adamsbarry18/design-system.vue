@@ -16,7 +16,12 @@ function isStorybookPreviewEvalWarning(warning: { code?: string; id?: string; me
 const config: StorybookConfig = {
   stories: ['../_resources/stories/**/*.stories.@(js|jsx|ts|tsx)'],
 
-  addons: ['@storybook/addon-links', '@storybook/addon-essentials', '@storybook/addon-storysource'],
+  addons: [
+    '@storybook/addon-links',
+    '@storybook/addon-essentials',
+    '@storybook/addon-storysource',
+    '@storybook/addon-a11y',
+  ],
 
   framework: {
     name: '@storybook/vue3-vite',

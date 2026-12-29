@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n';
+import { bindDsLocaleGetter, bindDsLocaleSetter, configureDsI18n } from './lib/i18n';
 
 import enLocale from './locales/en.json';
 import frLocale from './locales/fr.json';
@@ -144,7 +145,7 @@ const i18n = createI18n({
   locale: initialLocale,
   fallbackLocale: 'en',
   globalInjection: true,
-  warnHtmlMessage: false,
+  warnHtmlMessage: true,
   messages: {
     en: enLocale,
     fr: frLocale,
@@ -154,6 +155,30 @@ const i18n = createI18n({
 });
 
 export default i18n;
+
+// Bridge the demo/Storybook vue-i18n instance into the decoupled design system i18n layer.
+bindDsLocaleGetter(() => i18n.global.locale.value);
+bindDsLocaleSetter((lang) => {
+  if (lang === 'en' || lang === 'fr') {
+    i18n.global.locale.value = lang;
+  }
+});
+configureDsI18n({
+  locale: i18n.global.locale.value,
+  t: (key, namedOrCount, named) => {
+    if (typeof namedOrCount === 'number') {
+      return i18n.global.t(key, namedOrCount, (named ?? {}) as Record<string, unknown>);
+    }
+    return namedOrCount ? i18n.global.t(key, namedOrCount) : i18n.global.t(key);
+  },
+  te: (key) => i18n.global.te(key),
+  d: (value, format) =>
+    format ? i18n.global.d(value as Date | number, format as string) : i18n.global.d(value as Date | number),
+  n: (value, formatOrOptions) =>
+    typeof formatOrOptions === 'string'
+      ? i18n.global.n(value, formatOrOptions)
+      : i18n.global.n(value, formatOrOptions ?? {}),
+});
 
 if (import.meta.hot) {
   import.meta.hot.accept('./locales/en.json', (updatedEnLocale) => {

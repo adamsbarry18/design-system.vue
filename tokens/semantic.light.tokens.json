@@ -1,0 +1,31 @@
+{
+  "$description": "WCAG 2.2 AA compliant light theme semantic tokens",
+  "semantic": {
+    "surface": {
+      "canvas": { "$type": "color", "$value": "{color.grey.50}" },
+      "default": { "$type": "color", "$value": "{color.white}" },
+      "subtle": { "$type": "color", "$value": "{color.grey.100}" }
+    },
+    "text": {
+      "primary": { "$type": "color", "$value": "{color.grey.900}" },
+      "secondary": { "$type": "color", "$value": "{color.grey.700}" },
+      "placeholder": { "$type": "color", "$value": "{color.grey.600}" },
+      "disabled": { "$type": "color", "$value": "{color.grey.700}" },
+      "link": { "$type": "color", "$value": "{color.blue.700}" },
+      "link-hover": { "$type": "color", "$value": "{color.blue.800}" },
+      "on-primary": { "$type": "color", "$value": "{color.white}" },
+      "on-success": { "$type": "color", "$value": "{color.white}" },
+      "on-warning": { "$type": "color", "$value": "{color.white}" },
+      "on-error": { "$type": "color", "$value": "{color.white}" }
+    },
+    "status": {
+      "active": { "$type": "color", "$value": "{color.blue.700}" },
+      "success": { "$type": "color", "$value": "{color.green.700}" },
+      "warning": { "$type": "color", "$value": "{color.orange.700}" },
+      "error": { "$type": "color", "$value": "{color.red.800}" }
+    },
+    "focus": {
+      "color": { "$type": "color", "$value": "{color.blue.700}" }
+    }
+  }
+}

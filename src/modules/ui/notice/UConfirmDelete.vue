@@ -35,41 +35,45 @@
 </template>
 
 <script setup lang="ts">
-  import i18n from '@/i18n';
-  import { computed, PropType } from 'vue';
+  import { dsT } from '@/lib/i18n';
+  import { computed, type PropType } from 'vue';
   import UInfo from '../others/UInfo.vue';
   import UHelpButton from '../others/UHelpButton.vue';
-  import IconBase from '@/modules/ui/icons/IconBase.vue';
+  import IconBase from '../icons/IconBase.vue';
+
+  interface ConfirmErrorItem {
+    label: string;
+    reason?: string;
+  }
 
   const props = defineProps({
     list: {
-      type: Array as PropType<any[]>,
+      type: Array as PropType<(string | number)[]>,
       default: () => [],
     },
     listTitle: {
       type: String,
-      default: () => i18n.global.t('commons.confirm.list.title'),
+      default: () => dsT('commons.confirm.list.title'),
     },
     icon: {
       type: String,
     },
     errorList: {
-      type: Array as PropType<any[]>,
+      type: Array as PropType<ConfirmErrorItem[]>,
       default: () => [],
     },
     errorListTitle: {
       type: String,
-      default: () => i18n.global.t('commons.confirm.error-list.title'),
+      default: () => dsT('commons.confirm.error-list.title'),
     },
   });
 
   const defaultOptions = computed(() => ({
-    title: i18n.global.t('commons.confirm.delete'),
+    title: dsT('commons.confirm.delete'),
     showCancelButton: true,
-    confirmButtonText:
-      props.list.length === 0 ? i18n.global.t('commons.form.ok') : i18n.global.t('commons.form.delete'),
+    confirmButtonText: props.list.length === 0 ? dsT('commons.form.ok') : dsT('commons.form.delete'),
     confirmButtonClass: props.list.length === 0 ? '' : '-warning',
-    cancelButtonText: i18n.global.t('commons.form.cancel'),
+    cancelButtonText: dsT('commons.form.cancel'),
   }));
 
   defineExpose({

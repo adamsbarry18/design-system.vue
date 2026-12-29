@@ -164,15 +164,16 @@
           <div v-else>
             <img src="@/assets/images/svg/list_empty_filter.svg" alt="" />
             <p>{{ $t('commons.list.empty') }}</p>
-            <span
-              class="-button-like"
-              @click="onClearFilters"
-              v-html="
-                $t('commons.list.empty.filters.clear', {
-                  filterCount: filterCount,
-                })
-              "
-            />
+            <i18n-t keypath="commons.list.empty.filters.clear" tag="p">
+              <template #filterCount>{{ filterCount }}</template>
+              <template #action>
+                <button type="button" class="clear-filters-btn -button-like" @click="onClearFilters">
+                  <strong>
+                    <u>{{ $t('commons.list.empty.filters.clear.action') }}</u>
+                  </strong>
+                </button>
+              </template>
+            </i18n-t>
           </div>
         </template>
         <el-table-column
@@ -217,14 +218,24 @@
 </template>
 
 <script setup lang="ts">
-  import { v4 as uuidv4 } from 'uuid';
-  import i18n from '@/i18n';
-  import { useRoute, useRouter } from 'vue-router';
+  import { generateId } from '@/lib/id';
+  import { dsT } from '@/lib/i18n';
+  import { dsLogger } from '@/lib/logger';
   import { ElTable, ElTableColumn, TreeNode, type TableInstance } from 'element-plus';
   import { applyFiltersToList } from '@/libs/utils/Filter';
   import { debounce } from '@/libs/utils/Debounce';
   import { orderBy } from '@/libs/utils/Sort';
-  import { ref, computed, onMounted, onBeforeUnmount, useSlots, PropType, nextTick, provide } from 'vue';
+  import {
+    ref,
+    computed,
+    onMounted,
+    onBeforeUnmount,
+    useSlots,
+    PropType,
+    nextTick,
+    provide,
+    getCurrentInstance,
+  } from 'vue';
 
   import UButton from '@/modules/ui/basic/UButton.vue';
   import USelectGroup from '@/modules/ui/forms/USelectGroup.vue';
@@ -362,8 +373,15 @@
   const paginationKey = ref('defaultPaginationKey');
   provide('listKey', props.listKey);
   provide('columnVisibility', columnVisibility.value);
-  const route = useRoute();
-  const router = useRouter();
+  interface OptionalRoute {
+    query: Record<string, unknown>;
+  }
+  interface OptionalRouter {
+    replace: (location: { query: Record<string, unknown> }) => Promise<unknown>;
+  }
+  const instance = getCurrentInstance();
+  const route = (instance?.appContext.config.globalProperties.$route ?? null) as OptionalRoute | null;
+  const router = (instance?.appContext.config.globalProperties.$router ?? null) as OptionalRouter | null;
 
   // Computed properties
   const savedDefaultSort = computed(() => {
@@ -496,14 +514,14 @@
       }
     } else {
       // Handle case where tableWrapperEl is not found, maybe log an error
-      console.error('Table body wrapper not found for scroll check.');
+      dsLogger.error('Table body wrapper not found for scroll check.');
     }
   }
 
   function setDefaultPage(page: number) {
     defaultPage.value = page;
     currentPage.value = page;
-    paginationKey.value = uuidv4();
+    paginationKey.value = generateId();
   }
 
   function onLeaveRowButtons(event: MouseEvent) {
@@ -692,7 +710,7 @@
             if (currentPage.value === 1) {
               delete query.page;
               shouldChangeRoute = true;
-            } else if (query.page.toString() !== currentPage.value.toString()) {
+            } else if (String(query.page) !== currentPage.value.toString()) {
               query.page = currentPage.value.toString();
               shouldChangeRoute = true;
             }
@@ -769,6 +787,7 @@
 
   function parseFiltersFromUrl() {
     const res: Record<string, any> = {};
+    if (!route?.query) return res;
     for (const key of Object.keys(filterConfig.value)) {
       const urlKey = getFilterUrlKey(key);
       if (route.query[urlKey]) {
@@ -780,7 +799,7 @@
             res[key] = JSON.parse(route.query[urlKey] as string);
           }
         } catch {
-          console.error(`Could not parse filter key ${key}`);
+          dsLogger.error(`Could not parse filter key ${key}`);
         }
       }
     }
@@ -788,11 +807,11 @@
   }
 
   function parseSearchInputFromUrl() {
-    return route.query['list-search'] ? String(route.query['list-search']) : '';
+    return route?.query?.['list-search'] ? String(route.query['list-search']) : '';
   }
 
   function parsePageFromUrl() {
-    return route.query.page ? parseInt(route.query.page as string, 10) : 1;
+    return route?.query?.page ? parseInt(route.query.page as string, 10) : 1;
   }
 
   function parseDateFilterValue(content: any[]) {
@@ -807,6 +826,7 @@
   }
 
   async function clearURLFilters() {
+    if (!route?.query) return;
     const query = { ...route.query };
     let hasChanged = false;
     for (const key of Object.keys(filterConfig.value)) {
@@ -824,6 +844,7 @@
   }
 
   async function setFiltersInUrl() {
+    if (!route?.query) return;
     const query = { ...route.query };
     let hasChanged = false;
     for (const key of Object.keys(filter.value)) {
@@ -864,7 +885,7 @@
         res[propsData.columnKey] = {
           type: propsData.filterType,
           property: propsData.filterProperty,
-          label: propsData.filterLabel || i18n.global.t(propsData.columnKey),
+          label: propsData.filterLabel || dsT(propsData.columnKey),
         };
         if (propsData.filterFunction) res[propsData.columnKey].function = propsData.filterFunction;
         if (propsData.filterConfig) Object.assign(res[propsData.columnKey], propsData.filterConfig);
@@ -916,6 +937,13 @@
     }
     img.empty_image {
       height: clamp(120px, 14vh, 200px);
+    }
+    .clear-filters-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font: inherit;
     }
   }
 

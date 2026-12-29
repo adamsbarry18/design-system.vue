@@ -1,110 +1,123 @@
+import { dsLogger } from '@/lib/logger';
 /**
- * Service pour interagir avec le Local Storage du navigateur de manière sécurisée.
- * Vérifie la disponibilité de window.localStorage avant chaque opération.
+ * Service utilitaire pour interagir avec Web Storage (localStorage par défaut)
+ * de manière défensive (SSR, iframes sandboxées, navigation privée, quotas).
  */
 const LANGUAGE_KEY = 'language';
 const COLUMN_VISIBILITY_KEY = 'column-visibility';
 const LIST_SORT_KEY = 'list-sort';
 
-/**
- * Récupère une valeur depuis le localStorage.
- * @param key La clé de l'élément à récupérer.
- * @returns La valeur sous forme de chaîne, ou null si la clé n'existe pas ou si localStorage n'est pas disponible.
- */
-function getItem(key: string): string | null {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    return window.localStorage.getItem(key);
-  }
-  console.warn('LocalStorage is not available.');
-  return null;
+export interface StorageAdapter {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  removeItem: (key: string) => void;
 }
 
-/**
- * Enregistre une valeur dans le localStorage.
- * @param key La clé de l'élément à enregistrer.
- * @param value La valeur à enregistrer (sera convertie en chaîne).
- */
-function setItem(key: string, value: string): void {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-      window.localStorage.setItem(key, value);
-    } catch (error) {
-      console.error(`Error setting item "${key}" in LocalStorage:`, error);
-      // Gérer potentiellement les erreurs de quota (localStorage plein)
+export interface StorageServiceOptions {
+  /** Préfixe ajouté à toutes les clés pour éviter les collisions dans une app hôte (ex: `'ds:'`). */
+  prefix?: string;
+  /** Adaptateur de stockage personnalisé (utile pour les tests, SSR ou sessionStorage). */
+  storage?: StorageAdapter | null;
+}
+
+function getDefaultStorage(): StorageAdapter | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    return window.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function createStorageService(options: StorageServiceOptions = {}) {
+  const prefix = options.prefix ?? '';
+  const resolveStorage = (): StorageAdapter | null =>
+    options.storage !== undefined ? options.storage : getDefaultStorage();
+  const buildKey = (key: string): string => `${prefix}${key}`;
+
+  function getItem(key: string): string | null {
+    const storage = resolveStorage();
+    if (!storage) {
+      return null;
     }
-  } else {
-    console.warn('LocalStorage is not available.');
-  }
-}
-
-/**
- * Supprime une valeur du localStorage.
- * @param key La clé de l'élément à supprimer.
- */
-function removeItem(key: string): void {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.removeItem(key);
-  } else {
-    console.warn('LocalStorage is not available.');
-  }
-}
-
-/**
- * Récupère un objet JSON depuis le localStorage.
- * @param key La clé de l'objet à récupérer.
- * @returns L'objet parsé, ou null en cas d'erreur ou si la clé n'existe pas.
- */
-function getJsonItem<T>(key: string): T | null {
-  const item = getItem(key);
-  if (item) {
     try {
-      return JSON.parse(item) as T;
-    } catch (error) {
-      console.error(`Error parsing JSON from LocalStorage for key "${key}":`, error);
-      // Optionnel : supprimer l'élément invalide
-      // removeItem(key);
+      return storage.getItem(buildKey(key));
+    } catch {
       return null;
     }
   }
-  return null;
-}
 
-/**
- * Enregistre un objet JSON dans le localStorage.
- * @param key La clé sous laquelle enregistrer l'objet.
- * @param value L'objet à enregistrer (sera sérialisé en JSON).
- */
-function setJsonItem<T>(key: string, value: T): void {
-  try {
-    const jsonValue = JSON.stringify(value);
-    setItem(key, jsonValue);
-  } catch (error) {
-    console.error(`Error stringifying object for LocalStorage key "${key}":`, error);
+  function setItem(key: string, value: string): void {
+    const storage = resolveStorage();
+    if (!storage) {
+      return;
+    }
+    try {
+      storage.setItem(buildKey(key), value);
+    } catch (error) {
+      dsLogger.warn(`Error setting item "${buildKey(key)}" in Storage:`, error);
+    }
   }
+
+  function removeItem(key: string): void {
+    const storage = resolveStorage();
+    if (!storage) {
+      return;
+    }
+    try {
+      storage.removeItem(buildKey(key));
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+  }
+
+  function getJsonItem<T>(key: string): T | null {
+    const item = getItem(key);
+    if (!item) {
+      return null;
+    }
+    try {
+      return JSON.parse(item) as T;
+    } catch {
+      removeItem(key);
+      return null;
+    }
+  }
+
+  function setJsonItem<T>(key: string, value: T): void {
+    try {
+      const jsonValue = JSON.stringify(value);
+      setItem(key, jsonValue);
+    } catch (error) {
+      dsLogger.warn(`Error stringifying object for Storage key "${buildKey(key)}":`, error);
+    }
+  }
+
+  return {
+    // Language Preference
+    getLanguage: (): string | null => getItem(LANGUAGE_KEY),
+    setLanguage: (lang: string): void => setItem(LANGUAGE_KEY, lang),
+    removeLanguage: (): void => removeItem(LANGUAGE_KEY),
+
+    // List Column Visibility (JSON)
+    getColumnVisibility: <T>(): T | null => getJsonItem<T>(COLUMN_VISIBILITY_KEY),
+    setColumnVisibility: <T>(visibility: T): void => setJsonItem(COLUMN_VISIBILITY_KEY, visibility),
+    removeColumnVisibility: (): void => removeItem(COLUMN_VISIBILITY_KEY),
+
+    // List Sort Settings (JSON)
+    getListSort: <T>(): T | null => getJsonItem<T>(LIST_SORT_KEY),
+    setListSort: <T>(sort: T): void => setJsonItem(LIST_SORT_KEY, sort),
+    removeListSort: (): void => removeItem(LIST_SORT_KEY),
+
+    // Generic methods
+    getItem,
+    setItem,
+    removeItem,
+    getJsonItem,
+    setJsonItem,
+  };
 }
 
-// Fonctions spécifiques pour les clés courantes
-
-export const storageService = {
-  // Language Preference
-  getLanguage: (): string | null => getItem(LANGUAGE_KEY),
-  setLanguage: (lang: string): void => setItem(LANGUAGE_KEY, lang),
-  removeLanguage: (): void => removeItem(LANGUAGE_KEY),
-
-  // List Column Visibility (JSON)
-  getColumnVisibility: <T>(): T | null => getJsonItem<T>(COLUMN_VISIBILITY_KEY),
-  setColumnVisibility: <T>(visibility: T): void => setJsonItem(COLUMN_VISIBILITY_KEY, visibility),
-  removeColumnVisibility: (): void => removeItem(COLUMN_VISIBILITY_KEY),
-
-  // List Sort Settings (JSON)
-  getListSort: <T>(): T | null => getJsonItem<T>(LIST_SORT_KEY),
-  setListSort: <T>(sort: T): void => setJsonItem(LIST_SORT_KEY, sort),
-  removeListSort: (): void => removeItem(LIST_SORT_KEY),
-
-  // Generic methods (peuvent être utiles pour d'autres usages)
-  getItem,
-  setItem,
-  removeItem,
-  getJsonItem,
-  setJsonItem,
-};
+export const storageService = createStorageService();

@@ -1,16 +1,16 @@
-import { ElMessageBox, ElMessageBoxOptions } from 'element-plus';
-import { h, Component } from 'vue';
+import { ElMessageBox, type ElMessageBoxOptions, type MessageBoxData } from 'element-plus';
+import { h, type Component } from 'vue';
 
 interface AConfirmOptions extends ElMessageBoxOptions {
   component?: Component;
-  props?: Record<string, any>;
+  props?: Record<string, unknown>;
 }
 
 export default async function uConfirm(
   text: string | AConfirmOptions,
   title: string = '',
   optionsParam: AConfirmOptions = {}
-): Promise<any> {
+): Promise<MessageBoxData> {
   let options: AConfirmOptions = optionsParam;
 
   if (typeof text === 'object') {

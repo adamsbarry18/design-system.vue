@@ -25,7 +25,15 @@
     "noEmit": true
   },
 
-  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts", ".storybook/**/*.ts", "_resources/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "vite.config.ts",
+    "vitest.setup.ts",
+    "vitest-axe.d.ts",
+    ".storybook/**/*.ts",
+    "_resources/**/*.ts"
+  ],
 
   "exclude": ["node_modules", "dist"]
 }

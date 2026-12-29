@@ -127,7 +127,8 @@
   import USelectGroup from './USelectGroup.vue';
   import IconBase from '@/modules/ui/icons/IconBase.vue';
   import { ElTag, ElAutocomplete, ElInput } from 'element-plus';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
+  import { dsLogger } from '@/lib/logger';
 
   const MAX_TAG_LENGTH = 25;
 
@@ -306,7 +307,7 @@
     emit('query-search-async', { queryString, cb });
   };
   const handleAutocompleteSelect = ({ value }: any) => {
-    if (value !== i18n.global.t('commons.autocomplete.no-result')) {
+    if (value !== dsT('commons.autocomplete.no-result')) {
       inputValue.value = value;
       handleInputConfirm();
     } else {
@@ -329,8 +330,8 @@
 
         if (props.values.length + splittedData.length > (props.maxTotalValues ?? Number.MAX_SAFE_INTEGER)) {
           splittedData.length = (props.maxTotalValues ?? Number.MAX_SAFE_INTEGER) - props.values.length;
-          console.error(
-            i18n.global.t('audience.taginput.too-much-elements.toast', {
+          dsLogger.error(
+            dsT('audience.taginput.too-much-elements.toast', {
               added: splittedData.length,
               limit: props.maxTotalValues ?? Number.MAX_SAFE_INTEGER,
             })

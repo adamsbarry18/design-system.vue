@@ -1,7 +1,7 @@
 <template>
   <u-radio
     v-if="config.singleValue"
-    v-model="internalValue"
+    v-model="radioValue"
     class="u-filter-item-enum"
     direction="column"
     :options="config.options"
@@ -9,7 +9,7 @@
   />
   <u-checkbox-group
     v-else
-    v-model="internalValue"
+    v-model="checkboxValue"
     :options="config.options"
     class="u-filter-item-enum"
     direction="column"
@@ -20,8 +20,8 @@
 <script setup lang="ts">
   import { ref, watch } from 'vue';
   import UCheckboxGroup from '@/modules/ui/forms/UCheckboxGroup.vue';
-  import URadio from '@/modules/ui/forms/URadio.vue';
-  import i18n from '@/i18n';
+  import URadio, { type URadioValue } from '@/modules/ui/forms/URadio.vue';
+  import { dsT } from '@/lib/i18n';
 
   const props = defineProps({
     modelValue: {
@@ -35,35 +35,41 @@
 
   const emit = defineEmits(['update:value', 'change']);
 
-  const internalValue = ref<any>(null);
+  interface FilterEnumOption {
+    value: unknown;
+    label: string;
+  }
+
+  const radioValue = ref<URadioValue | undefined>(undefined);
+  const checkboxValue = ref<unknown[]>([]);
 
   watch(
     () => props.modelValue,
     (newValue) => {
-      const filteredValue =
-        newValue?.filter((v) =>
-          props.config.options.map((o: { value: any; label: string }) => o.value).includes(v)
-        ) || [];
-      internalValue.value = props.config.singleValue
-        ? filteredValue.length > 0
-          ? filteredValue[0]
-          : null
-        : filteredValue;
+      const options = props.config.options as FilterEnumOption[];
+      const allowedValues = options.map((o) => o.value);
+      const filteredValue = newValue?.filter((v) => allowedValues.includes(v)) || [];
+      if (props.config.singleValue) {
+        radioValue.value = filteredValue.length > 0 ? (filteredValue[0] as URadioValue) : undefined;
+      } else {
+        checkboxValue.value = filteredValue;
+      }
     },
     { immediate: true }
   );
 
   const handleChange = () => {
-    emit('update:value', props.config.singleValue ? internalValue.value : internalValue.value);
-    emit('change', props.config.singleValue ? internalValue.value : internalValue.value);
+    const nextValue = props.config.singleValue ? radioValue.value : checkboxValue.value;
+    emit('update:value', nextValue);
+    emit('change', nextValue);
   };
 
-  const getFormattedValue = (value: any[], config: typeof props.config) => {
+  const getFormattedValue = (value: unknown[], config: typeof props.config) => {
     if (!value || value.length === 0) {
-      return i18n.global.t('commons.filter-no-value');
+      return dsT('commons.filter-no-value');
     }
-    const opt = config.options.find((opt: { value: any; label: string }) => opt.value === value[0]);
-    const optLabel = opt ? opt.label : i18n.global.t('commons.filter-invalid-value');
+    const opt = (config.options as FilterEnumOption[]).find((option) => option.value === value[0]);
+    const optLabel = opt ? opt.label : dsT('commons.filter-invalid-value');
     if (value.length === 1) {
       return optLabel;
     }

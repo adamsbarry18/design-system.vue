@@ -46,15 +46,15 @@
             <u-search-bar
               v-else-if="item.type === 'search'"
               v-bind="item.props"
-              :overflow-side-show="item.props?.overflowSideShow"
+              :overflow-side-show="Boolean(item.props?.overflowSideShow)"
               @search="handleActionClick(item.action, $event)"
               @update:model-value="handleActionClick(item.action + '-update', $event)"
               class="top-nav-search-bar"
             />
             <u-badge
               v-else-if="item.type === 'badge'"
-              :icon="item.icon"
-              :count="item.count"
+              :icon="item.icon ?? ''"
+              :count="item.count ?? 0"
               v-bind="item.props"
               @click="handleActionClick(item.action)"
               class="action-item"
@@ -63,7 +63,22 @@
             </u-badge>
           </template>
         </template>
-        <el-button class="mobile-menu-btn" text :icon="Menu" @click="drawer = true" />
+        <el-button class="mobile-menu-btn" text aria-label="Menu" @click="drawer = true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </el-button>
       </div>
     </el-container>
 
@@ -169,7 +184,6 @@
 
 <script setup lang="ts">
   import { ref, computed } from 'vue';
-  import { Menu } from '@element-plus/icons-vue';
   import { ElContainer, ElMenu, ElMenuItem, ElSubMenu, ElButton, ElBadge, ElDrawer } from 'element-plus';
   import USearchBar from '../others/USearchBar.vue';
   import UButton from '../basic/UButton.vue';
@@ -210,7 +224,7 @@
     }
   };
 
-  const handleActionClick = (action?: string, value?: any) => {
+  const handleActionClick = (action?: string, value?: unknown) => {
     if (action) {
       emit('action-click', action, value);
     }

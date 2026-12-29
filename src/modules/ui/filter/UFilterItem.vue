@@ -19,12 +19,13 @@
 </template>
 <script setup lang="ts">
   import { ref, computed, watch } from 'vue';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
+  import { dsLogger } from '@/lib/logger';
   import UFilterItemDatePicker from './types/UFilterItemDatePicker.vue';
   import UPopper from '../others/UPopper.vue';
   import UFilterItemNumberrange from './types/UFilterItemNumberrange.vue';
   import UFilterItemEnum from './types/UFilterItemEnum.vue';
-  import UfilterItemBool from './types/UfilterItemBool.vue';
+  import UFilterItemBool from './types/UFilterItemBool.vue';
   import IconBase from '@/modules/ui/icons/IconBase.vue';
 
   interface ConfigType {
@@ -111,7 +112,7 @@
 
   // Component mapping remains unchanged
   const componentsMap: Record<string, any> = {
-    bool: UfilterItemBool,
+    bool: UFilterItemBool,
     enum: UFilterItemEnum,
     numberrange: UFilterItemNumberrange,
     daterange: UFilterItemDatePicker,
@@ -120,13 +121,13 @@
   // Updated formattedValue computation
   const formattedValue = computed(() => {
     if (input.value == null) {
-      return i18n.global.t('commons.filter-no-value');
+      return dsT('commons.filter-no-value');
     }
     const formatter = formatValue[props.config.type as keyof FormatValueMap];
     if (typeof formatter === 'function') {
       return formatter(input.value, props.config);
     } else {
-      console.warn(`No formatter found for type: ${props.config.type}`);
+      dsLogger.warn(`No formatter found for type: ${props.config.type}`);
       return String(input.value);
     }
   });

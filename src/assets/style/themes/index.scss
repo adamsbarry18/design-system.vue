@@ -1,5 +1,16 @@
-@use './u-msg-box';
-@use './u-message';
-@use './u-cascader';
-@use './font';
-@use './colors';
+@use 'sass:meta';
+
+@layer ds.tokens, ds.base, ds.components;
+
+@layer ds.tokens {
+  @include meta.load-css('colors');
+}
+
+@layer ds.base {
+  @include meta.load-css('motion');
+}
+
+@layer ds.components {
+  @include meta.load-css('u-msg-box');
+  @include meta.load-css('u-message');
+}

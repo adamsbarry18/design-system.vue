@@ -28,13 +28,20 @@
   import { numberFormat } from '@/libs/utils/Number';
   import UDonutChart from './UDonutChart.vue';
 
+  interface TooltipParams {
+    value: number;
+    percent: number;
+    marker: string;
+    name: string;
+  }
+
   interface Props {
     title: string;
     subtitle?: string | null;
     centerSubtext?: string;
     layout?: 'auto' | 'vertical' | 'horizontal';
-    data: any[];
-    colors?: any[];
+    data: Array<Record<string, unknown>>;
+    colors?: string[];
     valueFormatter?: (value: number) => string;
   }
 
@@ -50,7 +57,7 @@
   const valueFormatter =
     props.valueFormatter ?? ((value: number) => numberFormat(value, { condensed: true }));
 
-  function tooltipFormatter(params: any) {
+  function tooltipFormatter(params: TooltipParams) {
     const valueLabel = valueFormatter(params.value);
     const percent = numberFormat(params.percent, {
       maxPrecision: 1,

@@ -9,10 +9,9 @@ export default function uMessage(optionsParam: MessageOptions = {}) {
     options.customClass = `-${options.type} ${options.customClass}`;
   }
 
-  const stonlyTopBannerHeight = parseInt(
-    getCssVariable('--stonly-banner-top-sticky-margin') || getCssVariable('--stonly-banner-top-margin') || '0'
-  );
-  options.offset = (options.offset ?? 20) + stonlyTopBannerHeight;
+  const rawTopOffset = parseInt(getCssVariable('--ds-top-offset') || '0', 10);
+  const topOffset = Number.isNaN(rawTopOffset) ? 0 : rawTopOffset;
+  options.offset = (options.offset ?? 20) + topOffset;
 
   const defaults: MessageOptions = { duration: 5000, showClose: true };
 

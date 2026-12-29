@@ -18,18 +18,18 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, PropType } from 'vue';
-  import { ElCascader } from 'element-plus';
-  import i18n from '@/i18n';
+  import { ref, onMounted, type PropType } from 'vue';
+  import { ElCascader, type CascaderValue } from 'element-plus';
+  import { dsT } from '@/lib/i18n';
 
   // Props definition
   const props = defineProps({
     placeholder: {
       type: String,
-      default: i18n.global.t('commons.searchbar.default-placeholder'),
+      default: () => dsT('commons.searchbar.default-placeholder'),
     },
     options: {
-      type: Array as PropType<any[]>,
+      type: Array as PropType<Record<string, unknown>[]>,
       default: () => [],
     },
     input: {
@@ -53,8 +53,8 @@
   const emit = defineEmits(['select']);
 
   // Reactive state
-  const value = ref<any>(null);
-  const lastValue = ref<any>(null);
+  const value = ref<CascaderValue | null>(null);
+  const lastValue = ref<CascaderValue | null>(null);
   const hasSelectedItem = ref(false);
 
   // Lifecycle hooks
@@ -72,7 +72,7 @@
 
   const handleChange = () => {
     lastValue.value = value.value;
-    emit('select', lastValue.value !== null ? [...lastValue.value] : null);
+    emit('select', Array.isArray(lastValue.value) ? [...lastValue.value] : (lastValue.value ?? null));
     value.value = [props.placeholder];
   };
 

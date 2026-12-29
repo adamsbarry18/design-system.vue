@@ -8,7 +8,7 @@
   >
     <el-radio
       v-for="option in options"
-      :key="option.value"
+      :key="String(option.value)"
       :border="button || border"
       :value="option.value"
       :disabled="disabled || option.disabled"
@@ -22,7 +22,9 @@
           {{ option.optionalLabel }}
         </span>
         <u-info v-if="option.info" placement="right">
-          <div v-html="option.info" />
+          <slot name="option-info" :option="option">
+            <div>{{ option.info }}</div>
+          </slot>
         </u-info>
         <div v-if="option.description" class="description">
           {{ option.description }}
@@ -34,46 +36,49 @@
 
 <script setup lang="ts">
   import { ref, watch, onMounted } from 'vue';
-  import type { PropType } from 'vue';
   import UInfo from '../others/UInfo.vue';
   import { ElRadio, ElRadioGroup } from 'element-plus';
 
-  const props = defineProps({
-    modelValue: {
-      type: [String, Number, Boolean] as PropType<string | number | boolean>,
-      default: undefined,
-    },
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-    border: {
-      type: Boolean,
-      default: false,
-    },
-    direction: {
-      type: String,
-      default: 'row',
-      validator: (value: string) => ['row', 'column', 'column-reverse', 'row-reverse'].includes(value),
-    },
-    button: {
-      type: Boolean,
-      default: false,
-    },
-    options: {
-      type: Array as PropType<any[]>,
-      default: () => [],
-    },
+  export type URadioValue = string | number | boolean;
+  export type URadioDirection = 'row' | 'column' | 'column-reverse' | 'row-reverse';
+
+  export interface URadioOption {
+    value: URadioValue;
+    label?: string;
+    optionalLabel?: string;
+    info?: string;
+    description?: string;
+    disabled?: boolean;
+  }
+
+  export interface URadioProps {
+    modelValue?: URadioValue;
+    disabled?: boolean;
+    border?: boolean;
+    direction?: URadioDirection;
+    button?: boolean;
+    options?: URadioOption[];
+  }
+
+  const props = withDefaults(defineProps<URadioProps>(), {
+    modelValue: undefined,
+    disabled: false,
+    border: false,
+    direction: 'row',
+    button: false,
+    options: () => [],
   });
 
-  const emit = defineEmits(['update:modelValue', 'change']);
+  const emit = defineEmits<{
+    (e: 'update:modelValue', value: URadioValue | undefined): void;
+    (e: 'change', value: URadioValue | undefined): void;
+  }>();
 
-  const input = ref<string | number | boolean | undefined>(props.modelValue ?? undefined);
+  const input = ref<URadioValue | undefined>(props.modelValue ?? undefined);
 
   watch(
     () => props.modelValue,
-    (val: string | number | boolean | undefined) => {
-      // Mise à jour du type du paramètre val
+    (val) => {
       input.value = val ?? undefined;
     }
   );
@@ -116,14 +121,15 @@
             filter: none;
             background-color: var(--color-neutral-100);
           }
-          &:focus {
-            border: 1px solid var(--color-green-500);
+          &:focus-visible {
+            outline: var(--ds-focus-ring);
+            outline-offset: var(--ds-focus-offset);
           }
           &.is-checked {
-            border: 1px solid var(--color-primary-500);
-            background-color: var(--color-primary-500);
+            border: 1px solid var(--color-primary-button-bg, var(--color-primary-700));
+            background-color: var(--color-primary-button-bg, var(--color-primary-700));
             .el-radio__label {
-              color: var(--color-white);
+              color: var(--color-text-on-primary, var(--color-white));
             }
           }
 
@@ -173,20 +179,22 @@
           border-color: var(--color-primary-500);
         }
       }
-      &:focus {
+      &:focus-visible {
         .el-radio__inner {
-          border-color: var(--color-primary-500);
-          outline: 2px solid var(--color-primary-100);
+          border-color: var(--color-primary-700);
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
         }
       }
       &.is-bordered {
         border-color: var(--color-input-border);
         &.is-checked {
-          border-color: var(--color-primary-500);
+          border-color: var(--color-primary-700);
         }
-        &:focus {
-          border-color: var(--color-primary-500);
-          outline: 3px solid var(--color-primary-100);
+        &:focus-visible {
+          border-color: var(--color-primary-700);
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
         }
       }
     }

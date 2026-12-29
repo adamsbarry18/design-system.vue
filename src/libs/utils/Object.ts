@@ -4,22 +4,22 @@
  * @param separator - Le séparateur utilisé pour diviser les clés.
  * @returns Un nouvel objet avec les clés divisées en sous-objets.
  */
-export function objectToSplitLabel(obj: Record<string, any>, separator: string): Record<string, any> {
+export function objectToSplitLabel(obj: Record<string, unknown>, separator: string): Record<string, unknown> {
   return Object.keys(obj).reduce(
     (acc, label) => {
       const name = label.split(separator);
 
       if (name.length > 1) {
-        if (!acc[name[0]]) {
+        if (!acc[name[0]] || typeof acc[name[0]] !== 'object') {
           acc[name[0]] = {};
         }
-        acc[name[0]][name[1]] = obj[label];
+        (acc[name[0]] as Record<string, unknown>)[name[1]] = obj[label];
       } else {
         acc[label] = obj[label];
       }
       return acc;
     },
-    {} as Record<string, any>
+    {} as Record<string, unknown>
   );
 }
 
@@ -30,8 +30,8 @@ export function objectToSplitLabel(obj: Record<string, any>, separator: string):
  * @returns `true` si les objets sont égaux, sinon `false`.
  */
 export function shallowObject(
-  a: Record<string, any> | null | undefined,
-  b: Record<string, any> | null | undefined
+  a: Record<string, unknown> | null | undefined,
+  b: Record<string, unknown> | null | undefined
 ): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -64,18 +64,18 @@ export function deepCopy<T>(obj: T): T {
  * @param expire - Temps maximal d'attente en millisecondes.
  * @returns Une promesse résolue avec la valeur de la variable ou rejetée en cas d'expiration.
  */
-export function wait(variable: string, expire?: number): Promise<any> {
+export function wait(variable: string, expire?: number): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const startTime = Date.now();
 
     const checkVariable = () => {
       try {
         const parts = variable.split('.');
-        let current: any = window;
+        let current: unknown = window;
 
         for (const part of parts) {
           if (current && typeof current === 'object') {
-            current = current[part];
+            current = (current as Record<string, unknown>)[part];
           } else {
             current = undefined;
             break;
@@ -107,7 +107,7 @@ export function wait(variable: string, expire?: number): Promise<any> {
  * @param value - La valeur à vérifier.
  * @returns `true` si la valeur est un objet, sinon `false`.
  */
-export function isObject(value: any): value is Record<string, any> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return Object.prototype.toString.call(value) === '[object Object]';
 }
 
@@ -118,8 +118,13 @@ export function isObject(value: any): value is Record<string, any> {
  * @param separator - Le séparateur utilisé dans le chemin (par défaut '.').
  * @returns La valeur de la propriété si elle existe, sinon `undefined`.
  */
-export function getWithPath(object: Record<string, any>, path: string, separator: string = '.'): any {
-  return path.split(separator).reduce((acc, key) => acc?.[key], object);
+export function getWithPath(object: Record<string, unknown>, path: string, separator: string = '.'): unknown {
+  return path.split(separator).reduce<unknown>((acc, key) => {
+    if (acc && typeof acc === 'object') {
+      return (acc as Record<string, unknown>)[key];
+    }
+    return undefined;
+  }, object);
 }
 
 /**
@@ -129,7 +134,7 @@ export function getWithPath(object: Record<string, any>, path: string, separator
  * @param obj2 Le second objet à comparer.
  * @returns `true` si les objets sont profondément égaux, sinon `false`.
  */
-export function deepEqual(obj1: any, obj2: any): boolean {
+export function deepEqual(obj1: unknown, obj2: unknown): boolean {
   // Gérer les cas simples et la comparaison de référence stricte
   if (obj1 === obj2) {
     return true;
@@ -168,18 +173,20 @@ export function deepEqual(obj1: any, obj2: any): boolean {
   }
 
   // Gérer les Objets
-  const keys1 = Object.keys(obj1);
-  const keys2 = Object.keys(obj2);
+  const record1 = obj1 as Record<string, unknown>;
+  const record2 = obj2 as Record<string, unknown>;
+  const keys1 = Object.keys(record1);
+  const keys2 = Object.keys(record2);
 
   if (keys1.length !== keys2.length) {
     return false;
   }
 
   for (const key of keys1) {
-    if (!Object.prototype.hasOwnProperty.call(obj2, key)) {
+    if (!Object.prototype.hasOwnProperty.call(record2, key)) {
       return false;
     }
-    if (!deepEqual(obj1[key], obj2[key])) {
+    if (!deepEqual(record1[key], record2[key])) {
       return false;
     }
   }

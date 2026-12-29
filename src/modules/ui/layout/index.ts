@@ -2,6 +2,7 @@ export { default as UCard } from './UCard.vue';
 export { default as UCatalogueCard } from './UCatalogueCard.vue';
 export { default as UContentWrapper } from './UContentWrapper.vue';
 export { default as UDashboardHeaderCard } from './UDashboardHeaderCard.vue';
+export { default as UDivider } from './UDivider.vue';
 export { default as UGrid } from './UGrid.vue';
 export { default as UIndexedSection } from './UIndexedSection.vue';
 export { default as UNavBar } from './UNavBar.vue';

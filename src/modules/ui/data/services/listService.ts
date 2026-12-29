@@ -3,7 +3,7 @@ import SearchService from './searchService';
 import PaginationService from './PaginationService';
 import SortService from './sortService';
 import EntityService from './entityService';
-import UrlFiltersService from './urlFiterService';
+import UrlFiltersService from './urlFiltersService';
 
 export interface ListServiceSettings {
   data?: any[];
