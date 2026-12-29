@@ -22,14 +22,7 @@ body.dark {
     .u-msg-box,
     .u-button-spinner
   ),
-  :where(
-    .u-button,
-    .u-dialog,
-    .u-accordion-item,
-    .u-list-selection-actions,
-    .u-message,
-    .u-msg-box
-  ) * {
+  :where(.u-button, .u-dialog, .u-accordion-item, .u-list-selection-actions, .u-message, .u-msg-box) * {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
     transition-duration: 0.01ms;

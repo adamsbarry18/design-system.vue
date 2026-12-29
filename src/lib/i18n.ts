@@ -25,10 +25,7 @@ export type TranslateFn = (
 
 export type FormatDateFn = (value: Date | number | string, format?: DsDateFormat) => string;
 
-export type FormatNumberFn = (
-  value: number,
-  formatOrOptions?: string | Intl.NumberFormatOptions
-) => string;
+export type FormatNumberFn = (value: number, formatOrOptions?: string | Intl.NumberFormatOptions) => string;
 
 export type HasKeyFn = (key: string) => boolean;
 

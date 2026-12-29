@@ -1,10 +1,5 @@
 <template>
-  <div
-    v-if="variant === 'text' && lines > 1"
-    class="u-skeleton-group"
-    aria-hidden="true"
-    role="presentation"
-  >
+  <div v-if="variant === 'text' && lines > 1" class="u-skeleton-group" aria-hidden="true" role="presentation">
     <span
       v-for="line in lines"
       :key="line"

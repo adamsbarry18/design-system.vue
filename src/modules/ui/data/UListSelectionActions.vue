@@ -3,9 +3,7 @@
     <button
       type="button"
       role="checkbox"
-      :aria-checked="
-        checkboxState === '-full' ? 'true' : checkboxState === '-partial' ? 'mixed' : 'false'
-      "
+      :aria-checked="checkboxState === '-full' ? 'true' : checkboxState === '-partial' ? 'mixed' : 'false'"
       :aria-label="
         checkboxState === '-full' ? $t('commons.form.cancel') : $t('commons.element-count-all', data.length)
       "

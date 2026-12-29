@@ -52,8 +52,8 @@ All UI components use the decoupled i18n layer (`src/lib/i18n.ts`) with built-in
 - **basic**: `UButton`, `UMultiActionButton`, `USplitButton`, `ULottiePlayer`
 - **forms**: `UFormInput`, `UTextarea`, `UDatePicker`, `UTimePicker`, `USelectGroup`, `UCheckboxGroup`, `URadio`, `USwitch`, `USlider`, `UColorPicker`, `UTagInput`, `UUploader`, schedule inputs
 - **data**: `UList`, `UListColumn`, `UListPagination`, `UListSelectionActions`, `UEmptyState`, `UStat`, `UTimeline`, `UKpiCard`, `UDataKpiCard`, `URatioKpiCard`, `UDateDisplay`, `UFigure`, `UGridList`, `USortableList`, data services
-- **charts** *(separate subpath, optional ECharts)*: `UBar`, `UCategoryFunnel`, `UDonutChart`, `UDonutKpiCard`, `UFunnel`, `ChartNoData`
-- **editor** *(separate subpath, optional CodeMirror)*: `UCodeEditor`
+- **charts** _(separate subpath, optional ECharts)_: `UBar`, `UCategoryFunnel`, `UDonutChart`, `UDonutKpiCard`, `UFunnel`, `ChartNoData`
+- **editor** _(separate subpath, optional CodeMirror)_: `UCodeEditor`
 - **filter**: `UFilter`, `UFilterItem`, `UFilterResume`, `UTagListFilter`, filter item types
 - **icons**: 160+ individual SVG Vue components + `IconBase` + opt-in registry helpers
 - **layout**: `UCard`, `UCatalogueCard`, `UContentWrapper`, `UDashboardHeaderCard`, `UDivider`, `UGrid`, `UNavBar`, `UPill`, `UPrinterLayout`, `USectionsWithMenu`

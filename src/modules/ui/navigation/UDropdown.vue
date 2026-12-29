@@ -13,14 +13,7 @@
       <slot name="trigger">{{ label }}</slot>
     </button>
 
-    <ul
-      v-show="isOpen"
-      :id="menuId"
-      ref="menuRef"
-      class="u-dropdown__menu"
-      :class="`-${align}`"
-      role="menu"
-    >
+    <ul v-show="isOpen" :id="menuId" ref="menuRef" class="u-dropdown__menu" :class="`-${align}`" role="menu">
       <template v-for="(item, index) in items" :key="item.id ?? `${item.label}-${index}`">
         <li v-if="item.divider" role="separator" class="u-dropdown__separator" />
         <li v-else role="none">

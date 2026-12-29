@@ -62,9 +62,7 @@ app.mount('#app');
 </script>
 
 <template>
-  <UButton type="primary" :icon="IconEdit" @click="onEdit">
-    Edit
-  </UButton>
+  <UButton type="primary" :icon="IconEdit" @click="onEdit"> Edit </UButton>
 </template>
 ```
 
@@ -72,22 +70,22 @@ app.mount('#app');
 
 ### Optional Subpaths
 
-| Import path | Purpose |
-| --- | --- |
-| `design-system.vue` | Core UI exports (excludes `charts` & `editor`), plugin, i18n helpers |
-| `design-system.vue/basic` | `UButton`, `UMultiActionButton`, `USplitButton`, `ULottiePlayer` |
-| `design-system.vue/forms` | Form inputs, date/time pickers, radios, checkboxes, uploader |
-| `design-system.vue/data` | `UList`, KPI cards, pagination, data services |
-| `design-system.vue/charts` | ECharts components (`UBar`, `UDonutChart`, `UFunnel`, …) |
-| `design-system.vue/editor` | `UCodeEditor` (CodeMirror 6) |
-| `design-system.vue/icons` | Individual SVG icons & opt-in `registerIcons` helpers |
-| `design-system.vue/layout` | Cards, grid, nav bar, content wrappers |
-| `design-system.vue/navigation` | Tabs, steppers, explorer, context menu, wizard |
-| `design-system.vue/notice` | `UMessage`, `UMessageBox`, `UConfirm`, `UConfirmDelete`, `UPrompt` |
-| `design-system.vue/filter` | Filter bar & item components |
-| `design-system.vue/others` | Dialog, accordion, tooltip, badge, tag, search bar |
-| `design-system.vue/utils` | Shared TypeScript utility helpers |
-| `design-system.vue/theme.css` | Layered design tokens, light/dark themes, reduced motion |
+| Import path                    | Purpose                                                              |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `design-system.vue`            | Core UI exports (excludes `charts` & `editor`), plugin, i18n helpers |
+| `design-system.vue/basic`      | `UButton`, `UMultiActionButton`, `USplitButton`, `ULottiePlayer`     |
+| `design-system.vue/forms`      | Form inputs, date/time pickers, radios, checkboxes, uploader         |
+| `design-system.vue/data`       | `UList`, KPI cards, pagination, data services                        |
+| `design-system.vue/charts`     | ECharts components (`UBar`, `UDonutChart`, `UFunnel`, …)             |
+| `design-system.vue/editor`     | `UCodeEditor` (CodeMirror 6)                                         |
+| `design-system.vue/icons`      | Individual SVG icons & opt-in `registerIcons` helpers                |
+| `design-system.vue/layout`     | Cards, grid, nav bar, content wrappers                               |
+| `design-system.vue/navigation` | Tabs, steppers, explorer, context menu, wizard                       |
+| `design-system.vue/notice`     | `UMessage`, `UMessageBox`, `UConfirm`, `UConfirmDelete`, `UPrompt`   |
+| `design-system.vue/filter`     | Filter bar & item components                                         |
+| `design-system.vue/others`     | Dialog, accordion, tooltip, badge, tag, search bar                   |
+| `design-system.vue/utils`      | Shared TypeScript utility helpers                                    |
+| `design-system.vue/theme.css`  | Layered design tokens, light/dark themes, reduced motion             |
 
 ## Theming, Dark Mode & Tailwind v4
 
@@ -115,21 +113,21 @@ npm run dev
 
 ## Scripts
 
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Run Vite demo + Storybook |
-| `npm run build:lib` | Build ESM library, `.d.ts` declarations, and `dist/theme.css` |
-| `npm run tokens:build` | Compile W3C DTCG tokens with Style Dictionary v5 |
-| `npm run validate:contrast` | Check WCAG 2.2 AA contrast ratios (light & dark) |
-| `npm run validate:publint` | Validate `package.json` exports and package layout |
-| `npm run validate:types` | Validate TypeScript module resolution (`attw`) |
-| `npm run validate:size` | Check bundle size budgets (`size-limit`) |
-| `npm run ci:verify-pkg` | Run full library build + `publint` + `attw` + `size-limit` |
-| `npm run analyze` | Build library with `rollup-plugin-visualizer` report |
-| `npm run test:unit` | Run Vitest unit, component & `axe-core` tests |
-| `npm run test:coverage` | Run tests with V8 coverage report |
-| `npm run type-check` | TypeScript check (`vue-tsc`) |
-| `npm run lint` / `npm run format:check` | ESLint & Prettier verification |
+| Script                                  | Description                                                   |
+| --------------------------------------- | ------------------------------------------------------------- |
+| `npm run dev`                           | Run Vite demo + Storybook                                     |
+| `npm run build:lib`                     | Build ESM library, `.d.ts` declarations, and `dist/theme.css` |
+| `npm run tokens:build`                  | Compile W3C DTCG tokens with Style Dictionary v5              |
+| `npm run validate:contrast`             | Check WCAG 2.2 AA contrast ratios (light & dark)              |
+| `npm run validate:publint`              | Validate `package.json` exports and package layout            |
+| `npm run validate:types`                | Validate TypeScript module resolution (`attw`)                |
+| `npm run validate:size`                 | Check bundle size budgets (`size-limit`)                      |
+| `npm run ci:verify-pkg`                 | Run full library build + `publint` + `attw` + `size-limit`    |
+| `npm run analyze`                       | Build library with `rollup-plugin-visualizer` report          |
+| `npm run test:unit`                     | Run Vitest unit, component & `axe-core` tests                 |
+| `npm run test:coverage`                 | Run tests with V8 coverage report                             |
+| `npm run type-check`                    | TypeScript check (`vue-tsc`)                                  |
+| `npm run lint` / `npm run format:check` | ESLint & Prettier verification                                |
 
 ## Verifying Package Integrity
 

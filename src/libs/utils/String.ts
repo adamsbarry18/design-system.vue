@@ -98,8 +98,7 @@ export const formatEnum = (
   const themeArray =
     value.length > 0
       ? value.map(
-          (x) =>
-            config.options.find((y) => y.value === x)?.label || dsT('commons.filter-invalid-value')
+          (x) => config.options.find((y) => y.value === x)?.label || dsT('commons.filter-invalid-value')
         )
       : ['-'];
   return themeArray.join(', ');

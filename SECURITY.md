@@ -2,10 +2,10 @@
 
 ## Supported Versions
 
-| Version | Supported |
-| --- | --- |
-| `main` (latest) | Yes |
-| Earlier snapshots | No |
+| Version           | Supported |
+| ----------------- | --------- |
+| `main` (latest)   | Yes       |
+| Earlier snapshots | No        |
 
 ## Reporting a Vulnerability
 
