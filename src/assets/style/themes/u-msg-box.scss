@@ -163,7 +163,6 @@
       padding: 8px 25px;
       min-width: 75px;
       min-height: 35px;
-      font-family: 'Roboto', sans-serif;
       font-size: var(--paragraph-02);
       font-weight: 600;
 
@@ -175,43 +174,45 @@
 
       // Secondary UButton style
       &:not(.el-button--primary) {
-        border: 1px solid var(--color-neutral-300);
-        background-color: var(--color-white);
+        border: 1px solid var(--color-secondary-button-border);
+        background-color: var(--color-background-white);
         span {
-          color: var(--color-neutral-700);
+          color: var(--color-text-secondary);
           font-weight: 500;
         }
         &:not(.-disabled) > .label-btn {
-          border: 1px solid var(--color-neutral-300);
-          background-color: var(--color-white);
-          color: var(--color-neutral-500); /* ✅ Correction: var(--color-neutral-500) - 2 hyphens */
+          border: 1px solid var(--color-secondary-button-border);
+          background-color: var(--color-background-white);
+          color: var(--color-text-secondary);
         }
         &:hover {
           background-color: var(--color-neutral-100);
-          border-color: var(--color-neutral-500);
+          border-color: var(--color-secondary-button-border-hover);
         }
-        &:focus {
-          background-color: var(--color-white);
-          outline: 3px solid var(--color-neutral-100);
+        &:focus-visible {
+          background-color: var(--color-background-white);
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
         }
       }
 
       // Primary UButton style
       &.el-button--primary {
-        background-color: var(--color-primary-500);
+        background-color: var(--color-primary-button-bg, var(--color-primary-700));
         span {
-          color: var(--color-white);
+          color: var(--color-text-on-primary);
         }
         &:not(.-disabled) > .label-btn {
-          background-color: var(--color-primary-400);
-          color: var(--color-white);
+          background-color: var(--color-primary-600);
+          color: var(--color-text-on-primary);
         }
         &:hover {
-          background-color: var(--color-primary-400);
+          background-color: var(--color-primary-800);
         }
-        &:focus {
-          background-color: var(--color-primary-400);
-          outline: 3px solid var(--color-primary-100);
+        &:focus-visible {
+          background-color: var(--color-primary-800);
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
         }
       }
 
@@ -219,14 +220,15 @@
       &.-warning {
         background-color: var(--color-neutral-800);
         span {
-          color: var(--color-white);
+          color: var(--color-text-on-primary);
         }
         &:hover {
           background-color: var(--color-neutral-700);
         }
-        &:focus {
+        &:focus-visible {
           background-color: var(--color-neutral-700);
-          outline: 3px solid var(--color-neutral-300);
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
         }
       }
     }

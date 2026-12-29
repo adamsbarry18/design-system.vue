@@ -21,7 +21,7 @@
   import { ref, watch } from 'vue';
   import UCheckboxGroup from '@/modules/ui/forms/UCheckboxGroup.vue';
   import URadio from '@/modules/ui/forms/URadio.vue';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   const props = defineProps({
     modelValue: {
@@ -60,10 +60,10 @@
 
   const getFormattedValue = (value: any[], config: typeof props.config) => {
     if (!value || value.length === 0) {
-      return i18n.global.t('commons.filter-no-value');
+      return dsT('commons.filter-no-value');
     }
     const opt = config.options.find((opt: { value: any; label: string }) => opt.value === value[0]);
-    const optLabel = opt ? opt.label : i18n.global.t('commons.filter-invalid-value');
+    const optLabel = opt ? opt.label : dsT('commons.filter-invalid-value');
     if (value.length === 1) {
       return optLabel;
     }

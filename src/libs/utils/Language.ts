@@ -1,10 +1,10 @@
-import i18n from '@/i18n';
+import { setDsLocale } from '@/lib/i18n';
 import { initializeDateLocale } from './Date';
 import { storageService } from './StorageService';
 
 export function updateActiveLanguage(lang: 'en' | 'fr', forceReload: boolean = false): void {
   storageService.setLanguage(lang);
-  i18n.global.locale.value = lang;
+  setDsLocale(lang);
   initializeDateLocale(lang);
 
   if (forceReload) {

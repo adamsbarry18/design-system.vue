@@ -27,7 +27,7 @@
   import { DAYS_OF_WEEK } from '@/libs/utils/Date';
   import UInfo from '../others/UInfo.vue';
   import { ElSelect, ElOption, ElTimeSelect } from 'element-plus';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   // Interface pour typer les props
   interface Props {
@@ -53,7 +53,7 @@
   const dayOptions = computed(() =>
     Object.values(DAYS_OF_WEEK).map((value) => ({
       value,
-      label: i18n.global.t(`commons.schedule.day.${value}`),
+      label: dsT(`commons.schedule.day.${value}`),
     }))
   );
 

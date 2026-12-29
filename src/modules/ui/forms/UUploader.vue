@@ -45,7 +45,7 @@
   import { ElUpload } from 'element-plus';
   import IconBase from '@/modules/ui/icons/IconBase.vue';
   import { formatFileSize } from '@/libs/utils/Number';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   const props = defineProps({
     modelValue: {
@@ -95,7 +95,7 @@
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (file.size > props.maxFileSize) {
-          alert(i18n.global.t('commons.uploader.error.file-too-large'));
+          alert(dsT('commons.uploader.error.file-too-large'));
           reject(new Error('FILE_TOO_LARGE'));
         } else {
           input.value = file;

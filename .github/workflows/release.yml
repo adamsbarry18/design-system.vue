@@ -1,0 +1,60 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Verify & publish package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Required for npm OIDC Trusted Publishing & Sigstore provenance attestations
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm ci --fund=false
+
+      - name: Security audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Validate design token contrast
+        run: npm run validate:contrast
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run type-check
+
+      - name: Unit, component & a11y tests
+        run: npm run test:unit
+
+      - name: Build and verify npm package
+        run: npm run ci:verify-pkg
+
+      - name: Dry-run pack preview
+        run: npm pack --dry-run
+
+      - name: Publish to npm with provenance
+        if: github.event_name == 'release'
+        run: npm publish --access public --provenance

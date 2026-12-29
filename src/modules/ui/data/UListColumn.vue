@@ -32,7 +32,7 @@
   import { computed, ref, inject } from 'vue';
   import { ElTableColumn } from 'element-plus';
   import { LIST_COLUMN_VISIBILITY } from '@/libs/utils/List';
-  import i18n from '@/i18n';
+  import { getDsLocale } from '@/lib/i18n';
 
   const props = defineProps({
     columnKey: { type: String, required: true },
@@ -105,7 +105,7 @@
       return 1;
     }
     if (typeof a[props.sortProp] === 'string' && typeof b[props.sortProp] === 'string') {
-      return a[props.sortProp].localeCompare(b[props.sortProp], i18n.global.locale, { numeric: true });
+      return a[props.sortProp].localeCompare(b[props.sortProp], getDsLocale(), { numeric: true });
     }
     if (a[props.sortProp] === b[props.sortProp]) {
       return 0;

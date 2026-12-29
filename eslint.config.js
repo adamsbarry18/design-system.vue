@@ -42,7 +42,7 @@ export default tseslint.config(
       'vue/no-unused-vars': 'warn',
       'no-prototype-builtins': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
   {
@@ -55,6 +55,7 @@ export default tseslint.config(
     files: ['src/modules/ui/**/*.{vue,ts}'],
     ignores: ['src/modules/ui/index.ts', 'src/modules/ui/**/index.ts'],
     rules: {
+      'vue/no-v-html': 'error',
       'no-restricted-imports': [
         'error',
         {

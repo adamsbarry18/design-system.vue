@@ -64,8 +64,15 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       isolate: true,
-      environment: 'happy-dom',
+      environment: 'jsdom',
+      setupFiles: ['./vitest.setup.ts'],
       reporters: ['default'],
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'lcov'],
+        include: ['src/lib/**/*.ts', 'src/libs/utils/**/*.ts', 'src/modules/ui/**/*.{ts,vue}'],
+        exclude: ['**/__tests__/**', '**/*.spec.ts', 'src/modules/ui/icons/Icon*.vue'],
+      },
     },
   };
 });

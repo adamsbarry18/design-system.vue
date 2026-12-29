@@ -1,0 +1,38 @@
+:root {
+  --ds-focus-color: var(--color-blue-700, #0369a1);
+  --ds-focus-width: 3px;
+  --ds-focus-offset: 2px;
+  --ds-focus-ring: var(--ds-focus-width) solid var(--ds-focus-color);
+}
+
+html.dark-theme,
+html.dark,
+html[data-theme='dark'],
+body.dark {
+  --ds-focus-color: var(--color-blue-300, #7dd3fc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    .u-button,
+    .u-dialog,
+    .u-accordion-item,
+    .u-list-selection-actions,
+    .u-message,
+    .u-msg-box,
+    .u-button-spinner
+  ),
+  :where(
+    .u-button,
+    .u-dialog,
+    .u-accordion-item,
+    .u-list-selection-actions,
+    .u-message,
+    .u-msg-box
+  ) * {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

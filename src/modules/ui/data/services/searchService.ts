@@ -1,4 +1,4 @@
-import i18n from '@/i18n';
+import { dsT } from '@/lib/i18n';
 
 interface SearchFilter {
   type: string;
@@ -27,7 +27,7 @@ const searchDefaults: SearchServiceSettings = {
   filterConfig: {},
   filterPanelActive: false,
   filters: {},
-  placeholder: i18n.global.t('commons.searchbar.default-placeholder'),
+  placeholder: '',
 };
 
 /**
@@ -52,7 +52,7 @@ export default class SearchService {
     this._filterConfig = mSettings.filterConfig || {};
     this._filterPanelActive = mSettings.filterPanelActive || false;
     this._filters = mSettings.filters || {};
-    this._placeholder = mSettings.placeholder || '';
+    this._placeholder = mSettings.placeholder || dsT('commons.searchbar.default-placeholder');
   }
 
   get placeholder(): string {

@@ -1,19 +1,29 @@
 <template>
   <button
     ref="button"
-    :disabled="disabled"
+    :type="nativeType"
+    :disabled="disabled || loading"
+    :aria-busy="loading ? 'true' : undefined"
     :class="[
       type ? `-${type}` : '',
       size ? `-${size}` : '',
-      disabled && '-disabled',
+      (disabled || loading) && '-disabled',
+      loading && '-loading',
       round && '-round',
       preview && '-preview',
     ]"
     class="u-button"
     :title="collapsable ? '' : title"
-    @click.stop="handleClick"
+    @click="handleClick"
   >
-    <icon-base v-if="icon" :icon="icon" class="button-icon" :color="computedIconColor" :size="iconSize" />
+    <span v-if="loading" class="u-button-spinner" aria-hidden="true" />
+    <icon-base
+      v-else-if="icon"
+      :icon="icon"
+      class="button-icon"
+      :color="computedIconColor"
+      :size="iconSize"
+    />
     <slot />
     <div v-if="collapsable" class="label-btn">
       <span class="label-txt">{{ label || title }}</span>
@@ -22,78 +32,99 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, onMounted } from 'vue';
-  import IconBase from '@/modules/ui/icons/IconBase.vue';
-  import { waitForMilliseconds } from '@/libs/utils/Time';
+  import { ref, computed, onMounted, onBeforeUnmount, type Component } from 'vue';
+  import IconBase from '../icons/IconBase.vue';
 
-  const props = defineProps({
-    type: {
-      type: String,
-      default: 'default',
-    },
-    size: {
-      type: String,
-    },
-    round: {
-      type: Boolean,
-      default: false,
-    },
-    icon: {
-      type: String,
-      default: '',
-    },
-    iconColor: {
-      type: String,
-      default: '',
-    },
-    iconSize: {
-      type: Number,
-      default: 30,
-    },
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-    collapsable: {
-      type: Boolean,
-      default: false,
-    },
-    title: {
-      type: String,
-    },
-    label: {
-      type: String,
-    },
-    previewDelay: {
-      type: Number,
-      default: 0,
-    },
+  export type UButtonVariant =
+    | 'default'
+    | 'primary'
+    | 'secondary'
+    | 'tertiary'
+    | 'warning'
+    | 'delete'
+    | 'warning-hover'
+    | 'text'
+    | (string & {});
+
+  export type UButtonSize = 'small' | 'large' | 'full' | (string & {});
+
+  export interface UButtonProps {
+    type?: UButtonVariant;
+    nativeType?: 'button' | 'submit' | 'reset';
+    size?: UButtonSize;
+    round?: boolean;
+    icon?: string | Component;
+    iconColor?: string;
+    iconSize?: number;
+    disabled?: boolean;
+    loading?: boolean;
+    collapsable?: boolean;
+    title?: string;
+    label?: string;
+    previewDelay?: number;
+    stopPropagation?: boolean;
+  }
+
+  const props = withDefaults(defineProps<UButtonProps>(), {
+    type: 'default',
+    nativeType: 'button',
+    size: undefined,
+    round: false,
+    icon: '',
+    iconColor: '',
+    iconSize: 30,
+    disabled: false,
+    loading: false,
+    collapsable: false,
+    title: undefined,
+    label: undefined,
+    previewDelay: 0,
+    stopPropagation: false,
   });
 
-  const emit = defineEmits(['click']);
+  const emit = defineEmits<{
+    (e: 'click', event: MouseEvent): void;
+  }>();
 
-  const preview = ref(true);
+  const preview = ref(false);
+  let previewTimer: ReturnType<typeof setTimeout> | null = null;
 
   const computedIconColor = computed(() => {
     return props.iconColor || 'var(--text-color)';
   });
 
-  const handleClick = (evt: Event) => {
+  const handleClick = (evt: MouseEvent) => {
+    if (props.disabled || props.loading) return;
+    if (props.stopPropagation) {
+      evt.stopPropagation();
+    }
     emit('click', evt);
   };
 
-  const showPreview = async () => {
-    preview.value = true;
-    await waitForMilliseconds(2500 + props.previewDelay);
-    preview.value = false;
-  };
-
   onMounted(() => {
-    showPreview();
+    if (!props.collapsable) return;
+    preview.value = true;
+    previewTimer = setTimeout(() => {
+      preview.value = false;
+      previewTimer = null;
+    }, 2500 + props.previewDelay);
+  });
+
+  onBeforeUnmount(() => {
+    if (previewTimer !== null) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
   });
 </script>
 
 <style lang="scss">
+  @keyframes u-button-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   .u-button {
     --text-color: var(--color-neutral-700);
     color: var(--text-color);
@@ -110,6 +141,21 @@
     min-height: 35px;
     font-size: var(--paragraph-02);
     font-weight: 600;
+
+    .u-button-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 6px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: u-button-spin 0.7s linear infinite;
+    }
+
+    &.-loading {
+      cursor: progress;
+    }
 
     &:hover {
       & > .label-btn {
@@ -213,25 +259,27 @@
       &:hover {
         background-color: var(--color-grey-200);
       }
-      &:focus {
+      &:focus-visible {
         background-color: var(--color-grey-200);
         outline: 3px solid var(--color-grey-300);
+        outline-offset: 2px;
       }
     }
 
     &.-primary {
-      --text-color: var(--color-white);
-      background-color: var(--color-primary-500);
+      --text-color: var(--color-text-on-primary, var(--color-white));
+      background-color: var(--color-primary-button-bg, var(--color-primary-700));
       &:not(.-disabled) > .label-btn {
-        background-color: var(--color-primary-400);
-        color: var(--color-white);
+        background-color: var(--color-primary-600);
+        color: var(--color-text-on-primary, var(--color-white));
       }
       &:hover {
-        background-color: var(--color-primary-400);
+        background-color: var(--color-primary-button-hover, var(--color-primary-800));
       }
-      &:focus {
-        background-color: var(--color-primary-400);
-        outline: 3px solid var(--color-primary-100);
+      &:focus-visible {
+        background-color: var(--color-primary-button-hover, var(--color-primary-800));
+        outline: var(--ds-focus-ring, 3px solid var(--color-primary-700));
+        outline-offset: var(--ds-focus-offset, 2px);
       }
     }
 
@@ -248,9 +296,10 @@
         background-color: var(--color-neutral-100);
         border-color: var(--color-secondary-button-border-hover);
       }
-      &:focus {
+      &:focus-visible {
         background-color: var(--color-white);
         outline: 3px solid var(--color-secondary-button-border-hover);
+        outline-offset: 2px;
       }
     }
 
@@ -260,9 +309,10 @@
       &:hover {
         background-color: var(--color-neutral-700);
       }
-      &:focus {
+      &:focus-visible {
         background-color: var(--color-neutral-700);
         outline: 3px solid var(--color-neutral-300);
+        outline-offset: 2px;
       }
     }
     &.-warning {

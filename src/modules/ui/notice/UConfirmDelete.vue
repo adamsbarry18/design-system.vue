@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
   import { computed, PropType } from 'vue';
   import UInfo from '../others/UInfo.vue';
   import UHelpButton from '../others/UHelpButton.vue';
@@ -48,7 +48,7 @@
     },
     listTitle: {
       type: String,
-      default: () => i18n.global.t('commons.confirm.list.title'),
+      default: () => dsT('commons.confirm.list.title'),
     },
     icon: {
       type: String,
@@ -59,17 +59,16 @@
     },
     errorListTitle: {
       type: String,
-      default: () => i18n.global.t('commons.confirm.error-list.title'),
+      default: () => dsT('commons.confirm.error-list.title'),
     },
   });
 
   const defaultOptions = computed(() => ({
-    title: i18n.global.t('commons.confirm.delete'),
+    title: dsT('commons.confirm.delete'),
     showCancelButton: true,
-    confirmButtonText:
-      props.list.length === 0 ? i18n.global.t('commons.form.ok') : i18n.global.t('commons.form.delete'),
+    confirmButtonText: props.list.length === 0 ? dsT('commons.form.ok') : dsT('commons.form.delete'),
     confirmButtonClass: props.list.length === 0 ? '' : '-warning',
-    cancelButtonText: i18n.global.t('commons.form.cancel'),
+    cancelButtonText: dsT('commons.form.cancel'),
   }));
 
   defineExpose({

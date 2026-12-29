@@ -1,4 +1,4 @@
-import { UCodeEditor } from '@/modules/ui';
+import UCodeEditor from '@/modules/ui/others/UCodeEditor.vue';
 import { ref } from 'vue';
 
 // Configuration Storybook

@@ -26,7 +26,8 @@
   import { ref, computed, watch } from 'vue';
   import { ElDatePicker } from 'element-plus';
   import dayjs from 'dayjs';
-  import i18n from '@/i18n';
+  import { dsT, getDsLocale } from '@/lib/i18n';
+  import { dsLogger } from '@/lib/logger';
   import { getDateFormatByLang, getDateTimeFormatByLang } from '@/libs/utils/Date';
 
   interface DatePickerShortcut {
@@ -85,11 +86,11 @@
 
   const defaultFormat = computed(() =>
     ['datetime', 'datetimerange'].includes(props.type!)
-      ? getDateTimeFormatByLang(i18n.global.locale.value)
-      : getDateFormatByLang(i18n.global.locale.value)
+      ? getDateTimeFormatByLang(getDsLocale())
+      : getDateFormatByLang(getDsLocale())
   );
 
-  const firstDayOfWeek = computed(() => (i18n.global.locale.value === 'fr' ? 1 : 7));
+  const firstDayOfWeek = computed(() => (getDsLocale() === 'fr' ? 1 : 7));
 
   const popperClass = computed(() => {
     const classes = ['u-date-picker-popper', 'no-close-trigger'];
@@ -106,7 +107,7 @@
       const { range, modifier } = shortcuts[key];
       const computedModifier = modifier !== undefined ? modifier : shortcutModifier.value;
       return {
-        text: i18n.global.t(`commons.date-picker.shortcut.${props.shortcuts}.${key}`),
+        text: dsT(`commons.date-picker.shortcut.${props.shortcuts}.${key}`),
         onClick: (picker: any) => {
           const date = dayjs();
           const targetDate = dayjs().add(computedModifier * range, 'millisecond');
@@ -151,7 +152,7 @@
     const shortcutLabel = props.shortcuts;
 
     return Object.keys(shortcuts).map((key) => ({
-      text: i18n.global.t(`commons.date-picker.shortcut.${shortcutLabel}.${key}`),
+      text: dsT(`commons.date-picker.shortcut.${shortcutLabel}.${key}`),
       onClick: (picker: any) => {
         const date = dayjs().add(modifier * shortcuts[key].range, 'millisecond');
         picker.emit('pick', date);
@@ -237,7 +238,7 @@
     }
 
     if (Array.isArray(value)) {
-      console.warn('UDatePicker received an array for a non-range type. Using the first element.');
+      dsLogger.warn('UDatePicker received an array for a non-range type. Using the first element.');
       const firstVal = value[0];
       return firstVal ? (firstVal instanceof Date ? firstVal : new Date(firstVal)) : null;
     }

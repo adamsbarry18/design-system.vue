@@ -1,13 +1,16 @@
 <template>
   <svg
-    v-if="props.icon"
+    v-if="props.icon && iconComponent"
     class="icon"
     :width="iconWidth"
     :height="iconHeight"
     :viewBox="viewbox"
+    :role="title ? 'img' : undefined"
+    :aria-hidden="title ? undefined : 'true'"
+    :aria-labelledby="title ? titleId : undefined"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <title v-if="title">{{ title }}</title>
+    <title v-if="title" :id="titleId">{{ title }}</title>
     <g :class="{ '-rich': rich }" :fill="color">
       <component :is="iconComponent" />
     </g>
@@ -15,12 +18,16 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
-  import * as icons from './index';
+  import { computed, useId, type Component, type PropType } from 'vue';
+  import { resolveIcon } from './registry';
 
   const props = defineProps({
+    /**
+     * Accepts either a Vue icon component (recommended, tree-shakeable)
+     * or a string name registered via `registerIcon` / `registerIcons`.
+     */
     icon: {
-      type: String,
+      type: [String, Object, Function] as PropType<string | Component>,
       required: true,
     },
     rich: {
@@ -57,17 +64,15 @@
     },
   });
 
-  const iconName = computed(() => {
-    if (!props.icon) {
-      return '';
-    }
-    return props.icon
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join('');
-  });
+  const titleId = useId();
 
-  const iconComponent = computed(() => (icons as any)[iconName.value]);
+  const iconComponent = computed<Component | undefined>(() => {
+    if (!props.icon) return undefined;
+    if (typeof props.icon === 'string') {
+      return resolveIcon(props.icon);
+    }
+    return props.icon;
+  });
 
   const iconWidth = computed(() => props.width || props.size);
   const iconHeight = computed(() => props.height || props.size);

@@ -30,18 +30,14 @@ interface NotifyParams extends ShortLivedParams {
 
 export default class RootNotification {
   static shortLivedNotify({ title, message, type = '', duration = 4500 }: ShortLivedParams): void {
-    const stonlyTopBannerHeight = parseInt(
-      getCssVariable('--stonly-banner-top-sticky-margin') ||
-        getCssVariable('--stonly-banner-top-margin') ||
-        '0',
-      10
-    );
+    const rawTopOffset = parseInt(getCssVariable('--ds-top-offset') || '0', 10);
+    const topOffset = Number.isNaN(rawTopOffset) ? 0 : rawTopOffset;
     ElNotification({
       title,
       message,
       type,
       duration,
-      offset: 60 + stonlyTopBannerHeight,
+      offset: 60 + topOffset,
     } as any);
   }
 

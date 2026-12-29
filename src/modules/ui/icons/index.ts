@@ -1,3 +1,11 @@
+export {
+  registerIcon,
+  registerIcons,
+  resolveIcon,
+  hasIcon,
+  clearIconRegistry,
+  normalizeIconName,
+} from './registry';
 export { default as IconAccount } from './IconAccount.vue';
 export { default as IconAcquire } from './IconAcquire.vue';
 export { default as IconAction } from './IconAction.vue';

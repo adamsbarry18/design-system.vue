@@ -13,6 +13,7 @@ export { default as USelectGroup } from './USelectGroup.vue';
 export { default as USlider } from './USlider.vue';
 export { default as USwitch } from './USwitch.vue';
 export { default as UTagInput } from './UTagInput.vue';
+export { default as UTextarea } from './UTextarea.vue';
 export { default as UTimePicker } from './UTimePicker.vue';
 export { default as UTimeScheduleInput } from './UTimeScheduleInput.vue';
 export { default as UToggleButton } from './UToggleButton.vue';

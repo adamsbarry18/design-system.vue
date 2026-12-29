@@ -1,0 +1,37 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowJs": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "types": ["vite/client", "node"]
+  },
+  "include": [
+    "shims-i18n.d.ts",
+    "src/lib/**/*.ts",
+    "src/modules/ui/**/*.ts",
+    "src/modules/ui/**/*.vue",
+    "src/libs/utils/**/*.ts",
+    "src/composables/**/*.ts",
+    "src/types/**/*.ts",
+    "src/locales/*.json"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/__tests__/**",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "src/views/**",
+    "src/router/**",
+    "src/plugins/**",
+    "src/App.vue",
+    "src/main.ts",
+    "src/i18n.ts",
+    "_resources/**",
+    ".storybook/**"
+  ]
+}

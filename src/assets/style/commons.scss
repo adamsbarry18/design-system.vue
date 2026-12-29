@@ -26,7 +26,7 @@ h4,
 h5,
 h6 {
   color: var(--color-neutral-800);
-  font-family: 'Roboto', sans-serif !important;
+  font-family: 'Roboto', sans-serif;
 }
 
 ::placeholder {
@@ -49,13 +49,15 @@ svg {
     transition-duration: 0.1s;
     opacity: 0.5;
 
-    input:focus {
-      outline: none;
+    input:focus-visible {
+      outline: var(--ds-focus-ring);
+      outline-offset: var(--ds-focus-offset);
     }
   }
 
-  svg:focus {
-    outline: none;
+  svg:focus-visible {
+    outline: var(--ds-focus-ring);
+    outline-offset: var(--ds-focus-offset);
   }
 }
 

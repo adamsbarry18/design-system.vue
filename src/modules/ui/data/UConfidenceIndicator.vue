@@ -18,7 +18,7 @@
 <script setup lang="ts">
   import { computed, PropType } from 'vue';
   import UTooltip from '../others/UTooltip.vue';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   const props = defineProps({
     modelValue: {
@@ -32,10 +32,10 @@
     thresholdLabels: {
       type: Array as PropType<string[]>,
       default: () => [
-        i18n.global.t('commons.confidence-indicator.threshold-0'),
-        i18n.global.t('commons.confidence-indicator.threshold-1'),
-        i18n.global.t('commons.confidence-indicator.threshold-2'),
-        i18n.global.t('commons.confidence-indicator.threshold-3'),
+        dsT('commons.confidence-indicator.threshold-0'),
+        dsT('commons.confidence-indicator.threshold-1'),
+        dsT('commons.confidence-indicator.threshold-2'),
+        dsT('commons.confidence-indicator.threshold-3'),
       ],
     },
     tooltipFormatter: {

@@ -5,6 +5,11 @@ import i18n from '@/i18n';
 import './style.scss';
 import '../src/assets/style/main.scss';
 import corePlugins from '@/plugins/core';
+import * as allIcons from '@/modules/ui/icons';
+import { registerIcons } from '@/modules/ui/icons/registry';
+
+// Opt-in registration for string-based icons in Storybook stories.
+registerIcons(allIcons);
 
 setup((app) => {
   app.use(i18n);

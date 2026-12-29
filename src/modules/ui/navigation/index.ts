@@ -1,4 +1,6 @@
+export { default as UBreadcrumb } from './UBreadcrumb.vue';
 export { default as UContextualMenu } from './UContextualMenu.vue';
+export { default as UDropdown } from './UDropdown.vue';
 export { default as UExplorer } from './UExplorer.vue';
 export { default as UTabPane } from './UTabPane.vue';
 export { default as UTabs } from './UTabs.vue';

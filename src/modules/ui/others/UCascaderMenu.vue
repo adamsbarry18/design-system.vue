@@ -20,13 +20,13 @@
 <script setup lang="ts">
   import { ref, onMounted, PropType } from 'vue';
   import { ElCascader } from 'element-plus';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   // Props definition
   const props = defineProps({
     placeholder: {
       type: String,
-      default: i18n.global.t('commons.searchbar.default-placeholder'),
+      default: () => dsT('commons.searchbar.default-placeholder'),
     },
     options: {
       type: Array as PropType<any[]>,

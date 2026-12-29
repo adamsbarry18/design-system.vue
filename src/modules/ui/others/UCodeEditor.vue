@@ -35,7 +35,7 @@
   import { linter, lintGutter } from '@codemirror/lint';
   import { css } from '@codemirror/lang-css';
   import { json, jsonParseLinter } from '@codemirror/lang-json';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   interface Props {
     modelValue: string;
@@ -69,16 +69,16 @@
 
   // Computed properties for extensions
   const translations = computed(() => ({
-    next: i18n.global.t('commons.form.next'),
-    previous: i18n.global.t('commons.form.previous'),
-    all: i18n.global.t('commons.code-editor.search.select-all'),
-    Find: i18n.global.t('commons.code-editor.search.find'),
-    Replace: i18n.global.t('commons.code-editor.search.replace'),
-    replace: i18n.global.t('commons.code-editor.search.replace'),
-    'replace all': i18n.global.t('commons.code-editor.search.replace-all'),
-    'match case': i18n.global.t('commons.code-editor.search.match-case'),
-    regexp: i18n.global.t('commons.code-editor.search.regexp'),
-    'by word': i18n.global.t('commons.code-editor.search.by-word'),
+    next: dsT('commons.form.next'),
+    previous: dsT('commons.form.previous'),
+    all: dsT('commons.code-editor.search.select-all'),
+    Find: dsT('commons.code-editor.search.find'),
+    Replace: dsT('commons.code-editor.search.replace'),
+    replace: dsT('commons.code-editor.search.replace'),
+    'replace all': dsT('commons.code-editor.search.replace-all'),
+    'match case': dsT('commons.code-editor.search.match-case'),
+    regexp: dsT('commons.code-editor.search.regexp'),
+    'by word': dsT('commons.code-editor.search.by-word'),
   }));
 
   const jsonLinter = computed(() => linter(jsonParseLinter()));

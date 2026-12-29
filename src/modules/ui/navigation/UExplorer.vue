@@ -78,7 +78,7 @@
   import { ref, PropType } from 'vue';
   import UButton from '../basic/UButton.vue';
   import IconBase from '@/modules/ui/icons/IconBase.vue';
-  import i18n from '@/i18n';
+  import { dsT } from '@/lib/i18n';
 
   interface ExplorerItem {
     id: string | number;
@@ -104,7 +104,7 @@
     },
     buttonLabel: {
       type: String,
-      default: i18n.global.t('commons.form.confirm'),
+      default: () => dsT('commons.form.confirm'),
     },
   });
 

@@ -8,7 +8,7 @@ import timezonePlugin from 'dayjs/plugin/timezone';
 import utcPlugin from 'dayjs/plugin/utc';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
-import i18n from '@/i18n';
+import { dsT } from '@/lib/i18n';
 
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
@@ -180,9 +180,9 @@ export const humanizeDuration = (seconds: number): string => {
     return '';
   }
 
-  const secondTrad = i18n.global.t('commons.seconds.small');
-  const minuteTrad = i18n.global.t('commons.minutes.small');
-  const hourTrad = i18n.global.t('commons.hours.small');
+  const secondTrad = dsT('commons.seconds.small');
+  const minuteTrad = dsT('commons.minutes.small');
+  const hourTrad = dsT('commons.hours.small');
 
   const nbSecondsInHour = 3600;
   const hours = Math.floor(seconds / nbSecondsInHour);

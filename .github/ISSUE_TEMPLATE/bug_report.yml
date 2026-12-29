@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a bug, regression, or accessibility issue in design-system.vue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clearly describe the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Provide minimal steps or a snippet reproducing the issue.
+      placeholder: |
+        1. Render `<UButton ... />`
+        2. Click / press Enter
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Affected Component / Utility
+      placeholder: e.g. UList, URadio, StorageService
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - Node.js version:
+        - Browser / OS:
+        - Vue / Element Plus version:

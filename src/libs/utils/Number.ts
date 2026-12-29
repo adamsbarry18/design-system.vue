@@ -1,4 +1,4 @@
-import i18n from '@/i18n';
+import { dsN, dsT, getDsLocale } from '@/lib/i18n';
 /** Maximum 32-bit signed integer value */
 export const MAX_INT: number = 2147483647; // 2147483647 = 2^31 - 1
 /** Minimum 32-bit signed integer value */
@@ -25,11 +25,11 @@ interface CondenseThreshold {
  */
 export function getCondenseThresholds(): CondenseThreshold[] {
   return [
-    { value: 1000, label: i18n.global.t('commons.number.unit.1000') },
-    { value: 1000000, label: i18n.global.t('commons.number.unit.1000000') },
+    { value: 1000, label: dsT('commons.number.unit.1000') },
+    { value: 1000000, label: dsT('commons.number.unit.1000000') },
     {
       value: 1000000000,
-      label: i18n.global.t('commons.number.unit.1000000000'),
+      label: dsT('commons.number.unit.1000000000'),
     },
   ];
 }
@@ -98,7 +98,7 @@ export const numberFormat = (value: number, options: NumberFormatOptions = {}): 
   let suffix: string = '';
   let isReducedNumberZero: boolean = false;
   // Use .value to get the string locale from WritableComputedRef
-  const currentLocale: string = i18n.global.locale.value;
+  const currentLocale: string = getDsLocale();
   const i18nOptions: Intl.NumberFormatOptions = {};
 
   const { currency, precision, maxPrecision, condensed, unit, signNumber } = options;
@@ -138,7 +138,7 @@ export const numberFormat = (value: number, options: NumberFormatOptions = {}): 
     suffix = suffix ? `${suffix} ${unit}` : unit;
   }
 
-  let formattedValue: string = i18n.global.n(res, i18nOptions);
+  let formattedValue: string = dsN(res, i18nOptions);
 
   if (suffix) {
     formattedValue += ` ${suffix}`;
@@ -187,7 +187,7 @@ export const ordinalize = (number: number): string => {
   }
 
   // Use .value to get the string locale from WritableComputedRef
-  const lang: string = i18n.global.locale.value || 'en';
+  const lang: string = getDsLocale() || 'en';
   let ordinalSuffix: string = '';
 
   if (lang === 'fr') {
@@ -237,16 +237,16 @@ export function tryParseFloat(value: string): number | null {
  * @returns Formatted file size string.
  */
 export function formatFileSize(fileSize: number): string {
-  let unit: string = i18n.global.t('commons.file-size.unit.MB');
+  let unit: string = dsT('commons.file-size.unit.MB');
   let factor: number = 1000000; // Corrected to MB factor (10^6)
   let precision: number = 1;
 
   if (fileSize < 1000) {
-    unit = i18n.global.t('commons.file-size.unit.B');
+    unit = dsT('commons.file-size.unit.B');
     precision = 0;
     factor = 1;
   } else if (fileSize < 1000000) {
-    unit = i18n.global.t('commons.file-size.unit.kB');
+    unit = dsT('commons.file-size.unit.kB');
     factor = 1000;
   }
 
