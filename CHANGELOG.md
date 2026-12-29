@@ -26,7 +26,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - `UNavBar`: replaced `@element-plus/icons-vue` `Menu` import with inline accessible SVG.
 - `colors.scss` & fonts: WCAG 2.2 AA status/primary contrast ratios, complete dark theme semantic tokens, split `@font-face` into opt-in `fonts.scss` with corrected `font-weight` mappings (`400` Regular, `500` Medium).
 - `StorageService`: added `createStorageService({ prefix, storage })` factory, `try/catch` guards, and automatic cleanup of invalid JSON.
-- ESLint: enabled `vue/no-v-html: 'error'` in `src/modules/ui/` and bumped `@typescript-eslint/no-explicit-any` to `'warn'`.
+- ESLint: enabled `vue/no-v-html: 'error'` in `src/modules/ui/` and bumped `@typescript-eslint/no-explicit-any` to `'warn'` (disabled in `_resources/stories/`).
+- Strict typing: eliminated all `any` usage across `src/libs/utils/`, `src/i18n.ts`, `navbar.types.ts`, and multiple UI components (`UDataKpiCard`, `UDonutGauge`, `UDonutKpiCard`, `UListColumn`, `USortableList`, `UConfirm`, `UConfirmDelete`, `UDatePicker`, `UCascaderMenu`, `UFilterItemEnum`, `UFilterItemDatePicker`, `UFilterResume`, `UVerticalStepper`).
 
 ### Fixed
 

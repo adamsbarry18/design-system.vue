@@ -6,7 +6,7 @@
 | `dependabot-auto-merge.yml` | `PR validation` réussi                           | Squash-merge auto des PRs Dependabot du groupe `minor-and-patch`               |
 | `ci-cd.yml`                 | Push sur `main`, dispatch manuel                 | Mêmes checks ; **deploy Vercel** uniquement via dispatch depuis `main`         |
 | `checks.yml`                | Réutilisable (`workflow_call`)                   | Pipeline Node/npm (audit prod, contraste WCAG, format, lint, typecheck, tests) |
-| `codeql.yml`                | Push/PR vers `main`, cron hebdomadaire           | Analyse statique de sécurité CodeQL (JS/TS)                                    |
+| `codeql.yml`                | Push/PR vers `main`, cron hebdomadaire           | Analyse statique de sécurité CodeQL (JS/TS ; requiert Code scanning activé)    |
 | `release.yml`               | GitHub Release publiée, dispatch manuel          | Vérification complète + `ci:verify-pkg` + `npm publish --provenance` (OIDC)    |
 
 ## Déploiement

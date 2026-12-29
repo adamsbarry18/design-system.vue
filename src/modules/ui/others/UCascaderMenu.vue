@@ -72,10 +72,7 @@
 
   const handleChange = () => {
     lastValue.value = value.value;
-    emit(
-      'select',
-      Array.isArray(lastValue.value) ? [...lastValue.value] : (lastValue.value ?? null)
-    );
+    emit('select', Array.isArray(lastValue.value) ? [...lastValue.value] : (lastValue.value ?? null));
     value.value = [props.placeholder];
   };
 

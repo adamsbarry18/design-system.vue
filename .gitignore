@@ -14,19 +14,22 @@ node_modules/
 # ENVIRONMENT VARIABLES
 # ========================================
 .env
-.env.local
-.env.development
-.env.test
-.env.production
-.env*.local
+.env.*
+!.env.example
+.npmrc.local
 
 # ========================================
-# BUILD OUTPUTS
+# BUILD OUTPUTS & PACKAGES
 # ========================================
 dist/
 dist-ssr/
 coverage/
 /html
+*.tgz
+*.tar.gz
+*.tsbuildinfo
+bundle-report.html
+stats.html
 
 # ========================================
 # STORYBOOK
@@ -51,7 +54,7 @@ lerna-debug.log*
 # TEST RESULTS
 # ========================================
 junit.xml
-coverage/
+*.lcov
 .nyc_output/
 test-results/
 playwright-report/
@@ -115,3 +118,6 @@ Session.vim
 *.crt
 *.p12
 *.pfx
+*.secret
+
+*.secret

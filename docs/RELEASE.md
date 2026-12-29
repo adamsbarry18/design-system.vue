@@ -12,11 +12,10 @@ This guide walks through publishing **design-system.vue** to npm securely using 
 2. **Optional asset & scope cleanup**:
    - Convert `src/fonts/*.ttf` to `.woff2` (`woff2_compress src/fonts/*.ttf`) and update `src/assets/style/themes/fonts.scss`.
    - Review domain-specific icon names (`IconCampaignPlanAction`, `IconDidWhat`, `IconLoyaltyCard`) and `ULottiePlayer`.
-3. **Run full local verification**:
+3. **Enable GitHub Code Scanning** (for public repos / GHAS):
+   - Go to **Settings → Code security → Code scanning** and enable it so `.github/workflows/codeql.yml` can upload SARIF results (avoid enabling "Default" CodeQL simultaneously to prevent duplicate runs).
+4. **Run full local verification**:
    ```bash
-   # On macOS, ensure Git tracks the case rename cleanly:
-   git mv -f src/modules/ui/filter/types/UfilterItemBool.vue src/modules/ui/filter/types/UFilterItemBool.vue
-
    npm install
    npm run tokens:build
    npm run validate:contrast
@@ -24,7 +23,7 @@ This guide walks through publishing **design-system.vue** to npm securely using 
    npm run ci:verify-pkg
    npm pack --dry-run
    ```
-4. **Smoke-test in a fresh consumer app**:
+5. **Smoke-test in a fresh consumer app**:
    - Pack locally (`npm pack`), install the `.tgz` in a blank Vite + Vue 3 + TypeScript project.
    - Verify importing `UButton` works **without** `vue-i18n`, `vue-router`, `echarts`, or `@codemirror/*`.
    - Verify importing `design-system.vue/theme.css` does not override host app typography.

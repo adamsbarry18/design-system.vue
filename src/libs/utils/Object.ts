@@ -4,10 +4,7 @@
  * @param separator - Le séparateur utilisé pour diviser les clés.
  * @returns Un nouvel objet avec les clés divisées en sous-objets.
  */
-export function objectToSplitLabel(
-  obj: Record<string, unknown>,
-  separator: string
-): Record<string, unknown> {
+export function objectToSplitLabel(obj: Record<string, unknown>, separator: string): Record<string, unknown> {
   return Object.keys(obj).reduce(
     (acc, label) => {
       const name = label.split(separator);
@@ -121,11 +118,7 @@ export function isObject(value: unknown): value is Record<string, unknown> {
  * @param separator - Le séparateur utilisé dans le chemin (par défaut '.').
  * @returns La valeur de la propriété si elle existe, sinon `undefined`.
  */
-export function getWithPath(
-  object: Record<string, unknown>,
-  path: string,
-  separator: string = '.'
-): unknown {
+export function getWithPath(object: Record<string, unknown>, path: string, separator: string = '.'): unknown {
   return path.split(separator).reduce<unknown>((acc, key) => {
     if (acc && typeof acc === 'object') {
       return (acc as Record<string, unknown>)[key];
