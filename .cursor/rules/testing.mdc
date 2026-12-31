@@ -1,0 +1,13 @@
+---
+description: Rules for Vitest unit/component specs and axe-core checks
+globs: **/__tests__/**,**/*.spec.ts,vitest.setup.ts,src/test/**
+alwaysApply: false
+---
+
+# Testing Rules
+
+Follow `AGENTS.md` and `.agents/rules/testing.mdc`.
+
+- Import `import { runAxe as axe } from '@/test/runAxe';` (never raw `vitest-axe` `axe()` on standalone components).
+- For `<teleport>` components, run `runAxe` on the rendered root/teleported element.
+- Cover default rendering, events/`v-model`, `disabled`/error states, keyboard handling, and `runAxe`.

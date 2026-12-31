@@ -1,0 +1,15 @@
+---
+description: Rules for design tokens, Sass @layer theming, and contrast checks
+globs: tokens/**/*.json,src/assets/style/**/*.{scss,css},style-dictionary.config.mjs,scripts/check-contrast.mjs
+alwaysApply: false
+---
+
+# Design Tokens & Styling Rules
+
+Follow `AGENTS.md` and `.agents/rules/tokens-and-styles.mdc`.
+
+- Edit only `tokens/*.tokens.json` — never hand-edit `src/assets/style/themes/generated/`.
+- Maintain light and dark parity across `semantic.light.tokens.json` and `semantic.dark.tokens.json`.
+- Never place `@use` inside `@layer`; use `@use 'sass:meta'` + `@include meta.load-css(...)`.
+- Do not add `.el-*` selectors or `--el-*` variables.
+- Run `npm run tokens:build && npm run validate:contrast && npm run ci:verify-pkg` after changes.

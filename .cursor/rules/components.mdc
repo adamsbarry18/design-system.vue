@@ -1,0 +1,19 @@
+---
+description: UI component invariants for design-system.vue
+globs: src/modules/ui/**/*.{vue,ts,scss},_resources/stories/**/*.{ts,js}
+alwaysApply: false
+---
+
+# UI Component Rules
+
+Follow `AGENTS.md` and `.agents/rules/components.mdc`.
+
+- Zero `element-plus`, `tinycolor2`, `sortablejs`. Required `peerDependencies` is `vue` only.
+- Zero `v-html`; never import `@/modules/ui` barrel inside `src/modules/ui/**`.
+- Export `InjectionKey` / validator arrays from a companion `<script lang="ts">` block, never `<script setup>`.
+- Avoid bare `PropType<unknown>` on `modelValue`, `[key: string]: unknown` on exported option interfaces, and new `any`.
+- On fragment / `<teleport>` components, add `defineOptions({ inheritAttrs: false })` + `v-bind="$attrs"` on the trigger.
+- Keep `src/locales/en.json` and `src/locales/fr.json` in sync; use `src/lib/{i18n,id,logger,floating,feedback}.ts`.
+- Use `:focus-visible` with `--ds-focus-ring`, dark-mode-safe CSS variables, and `prefers-reduced-motion`.
+- In Vitest specs, import `runAxe as axe` from `@/test/runAxe`.
+- For adding a new component, follow `.agents/skills/add-ui-component/SKILL.md`.

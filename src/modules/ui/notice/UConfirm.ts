@@ -1,7 +1,12 @@
-import { ElMessageBox, type ElMessageBoxOptions, type MessageBoxData } from 'element-plus';
-import { h, type Component } from 'vue';
+import {
+  showMessageBox,
+  type DsMessageBoxAction,
+  type DsMessageBoxOptions,
+  type DsMessageBoxResult,
+} from '@/lib/feedback';
+import type { Component } from 'vue';
 
-interface AConfirmOptions extends ElMessageBoxOptions {
+interface AConfirmOptions extends DsMessageBoxOptions {
   component?: Component;
   props?: Record<string, unknown>;
 }
@@ -10,25 +15,34 @@ export default async function uConfirm(
   text: string | AConfirmOptions,
   title: string = '',
   optionsParam: AConfirmOptions = {}
-): Promise<MessageBoxData> {
-  let options: AConfirmOptions = optionsParam;
+): Promise<DsMessageBoxResult | DsMessageBoxAction> {
+  let options: AConfirmOptions = { ...optionsParam };
+  let messageText = '';
 
   if (typeof text === 'object') {
-    options = text;
-    text = '';
+    options = { ...text };
+  } else {
+    messageText = text;
   }
 
-  options.customClass = 'u-msg-box';
+  options.customClass = options.customClass ? `${options.customClass} u-msg-box` : 'u-msg-box';
 
-  if (options?.component) {
-    const msgOptions: ElMessageBoxOptions = {
-      message: h(options.component, {
-        props: options.props,
-      }),
-      title: options.title,
-    };
-    return ElMessageBox(msgOptions);
+  if (options.component) {
+    return showMessageBox(
+      {
+        ...options,
+        title: options.title ?? title,
+      },
+      'confirm'
+    );
   }
 
-  return ElMessageBox.confirm(text as string, title, options);
+  return showMessageBox(
+    {
+      ...options,
+      title: options.title ?? title,
+      message: options.message ?? messageText,
+    },
+    'confirm'
+  );
 }

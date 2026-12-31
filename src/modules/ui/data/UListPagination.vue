@@ -1,76 +1,113 @@
 <template>
-  <el-pagination
-    ref="elPagination"
-    v-model:current-page="currentPage"
-    :page-size="props.size"
-    layout="slot, prev, pager, next"
-    :total="props.total"
-    @current-change="onCurrentChange"
-  >
+  <nav class="u-list-pagination el-pagination" aria-label="Pagination">
     <span v-if="props.total > 0" class="custom-total">
       {{ $t('commons.list.results', { minResult, maxResult, total: props.total }) }}
     </span>
     <span v-else class="custom-total">
       {{ $t('commons.list.results.empty') }}
     </span>
-  </el-pagination>
+
+    <button
+      type="button"
+      class="u-list-pagination__nav btn-prev"
+      :disabled="currentPage <= 1 || pageCount === 0"
+      aria-label="Previous page"
+      @click="goToPage(currentPage - 1)"
+    >
+      ‹
+    </button>
+
+    <ul class="u-list-pagination__pager el-pager">
+      <li v-for="(item, index) in pageItems" :key="`${item}-${index}`">
+        <span v-if="item === 'ellipsis'" class="u-list-pagination__ellipsis" aria-hidden="true">…</span>
+        <button
+          v-else
+          type="button"
+          class="u-list-pagination__page"
+          :class="{ 'is-active active': item === currentPage }"
+          :aria-current="item === currentPage ? 'page' : undefined"
+          @click="goToPage(item)"
+        >
+          {{ item }}
+        </button>
+      </li>
+    </ul>
+
+    <button
+      type="button"
+      class="u-list-pagination__nav btn-next"
+      :disabled="currentPage >= pageCount || pageCount === 0"
+      aria-label="Next page"
+      @click="goToPage(currentPage + 1)"
+    >
+      ›
+    </button>
+  </nav>
 </template>
 
 <script setup lang="ts">
   import { ref, computed, watch, onMounted } from 'vue';
-  import { ElPagination } from 'element-plus';
 
-  // Typage des props
   interface Props {
     total: number;
     defaultPage?: number;
     size?: number;
   }
 
-  // Définir les props et les événements émis
   const props = withDefaults(defineProps<Props>(), {
     defaultPage: 1,
     size: 25,
   });
+
   const emit = defineEmits<{
     (event: 'page-change', page: number): void;
   }>();
 
-  // État réactif pour la page courante
   const currentPage = ref(props.defaultPage);
 
-  // Propriétés calculées
+  const pageCount = computed(() => Math.ceil(props.total / props.size));
   const minResult = computed(() => (currentPage.value - 1) * props.size + 1);
   const maxResult = computed(() => Math.min(currentPage.value * props.size, props.total));
 
-  // Gestion des changements de page
-  const onCurrentChange = (page: number) => {
-    currentPage.value = page;
-    emit('page-change', page);
+  const pageItems = computed<Array<number | 'ellipsis'>>(() => {
+    const totalPages = pageCount.value;
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, index) => index + 1);
+    }
+    const items: Array<number | 'ellipsis'> = [1];
+    const start = Math.max(2, currentPage.value - 1);
+    const end = Math.min(totalPages - 1, currentPage.value + 1);
+
+    if (start > 2) items.push('ellipsis');
+    for (let page = start; page <= end; page++) {
+      items.push(page);
+    }
+    if (end < totalPages - 1) items.push('ellipsis');
+    items.push(totalPages);
+    return items;
+  });
+
+  const goToPage = (page: number) => {
+    if (pageCount.value <= 0) return;
+    const clamped = Math.min(pageCount.value, Math.max(1, page));
+    if (clamped === currentPage.value) return;
+    currentPage.value = clamped;
+    emit('page-change', clamped);
   };
 
   watch(
     [() => props.defaultPage, () => props.total],
     () => {
-      onDefaultPageChange();
-      onTotalChange();
+      currentPage.value = props.defaultPage;
+      const maxPage = Math.max(1, pageCount.value);
+      if (props.total > 0 && currentPage.value > maxPage) {
+        currentPage.value = maxPage;
+        emit('page-change', maxPage);
+      }
     },
     { immediate: true }
   );
 
-  function onDefaultPageChange() {
-    currentPage.value = props.defaultPage;
-  }
-
-  function onTotalChange() {
-    const maxPage = Math.ceil(props.total / props.size);
-    if (currentPage.value > maxPage) {
-      currentPage.value = maxPage;
-      emit('page-change', maxPage);
-    }
-  }
-
-  // Initialisation au montage
   onMounted(() => {
     currentPage.value = props.defaultPage;
   });
@@ -79,73 +116,77 @@
 </script>
 
 <style lang="scss">
-  .el-pagination {
-    background: var(--color-background-white);
-    align-items: center;
-    box-shadow: 0px -5px 10px -3px rgba(43, 77, 111, 0.12);
-    z-index: 2;
+  .u-list-pagination {
     display: flex;
+    align-items: center;
+    z-index: 2;
     height: 55px;
     min-height: 55px;
     padding-right: 8px;
+    background: var(--color-background-white);
+    box-shadow: 0px -5px 10px -3px rgba(43, 77, 111, 0.12);
 
     span.custom-total {
-      color: var(--color-neutral-500);
       flex-grow: 1;
+      margin-left: 20px;
+      color: var(--color-text-secondary, var(--color-neutral-700));
       font-size: var(--paragraph-03);
       font-weight: normal;
-      margin-left: 20px;
     }
 
-    button {
-      flex-grow: 0;
+    &__pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 4px;
+      padding: 0;
+      list-style: none;
+    }
 
-      &.btn-prev .el-icon,
-      &.btn-next .el-icon {
-        font-size: var(--paragraph-02);
+    &__nav,
+    &__page {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--color-text-secondary, var(--color-neutral-700));
+      font: inherit;
+      font-size: var(--paragraph-03);
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background-color: var(--color-background-light, var(--color-neutral-100));
+        color: var(--color-text-primary, var(--color-neutral-900));
       }
-      &:disabled i {
+
+      &:focus-visible {
+        outline: var(--ds-focus-ring);
+        outline-offset: var(--ds-focus-offset);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
         color: var(--color-neutral-300);
       }
     }
 
-    .el-pager {
-      flex-grow: 0;
+    &__page.is-active {
+      background-color: var(--color-primary-100, #e0f2fe);
+      color: var(--color-text-primary, var(--color-neutral-900));
+      font-weight: 600;
+    }
 
-      li:not(.disabled).active {
-        display: inline-block;
-        background-color: var(--color-primary-100);
-        color: var(--color-neutral-800);
-      }
-
-      li {
-        display: inline-block;
-        border-radius: 2px;
-        cursor: pointer;
-        padding: 5px 8px 4px 8px;
-        min-width: 28px;
-        line-height: normal;
-        color: var(--color-neutral-700);
-        font-stretch: normal;
-        font-weight: normal;
-        font-style: normal;
-
-        // Double arrow icon
-        &.btn-quickprev,
-        &.btn-quicknext {
-          font-size: var(--paragraph-02);
-          position: relative;
-          bottom: 2px;
-        }
-
-        &.is-active {
-          background-color: var(--color-blue-200);
-        }
-      }
-
-      .more::before {
-        line-height: 20px;
-      }
+    &__ellipsis {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      color: var(--color-text-secondary, var(--color-neutral-700));
     }
   }
 </style>

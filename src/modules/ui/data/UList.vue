@@ -1,3 +1,67 @@
+<script lang="ts">
+  import type { InjectionKey, VNodeChild } from 'vue';
+
+  export interface TreeNodeInfo {
+    expanded?: boolean;
+    loading?: boolean;
+    noLazyChildren?: boolean;
+    indent?: number;
+    level?: number;
+    display?: boolean;
+  }
+
+  export interface ListColumnFilterMeta {
+    filterable?: boolean;
+    filterType?: string;
+    filterProperty?: string;
+    filterLabel?: string;
+    filterFunction?: unknown;
+    filterConfig?: Record<string, unknown>;
+  }
+
+  export interface ListColumnConfig {
+    id: string;
+    columnKey: string;
+    columnDefaultVisibility: string;
+    label?: string;
+    className?: string;
+    sortable: boolean | string;
+    sortProp?: string;
+    sortMethod?: (a: Record<string, unknown>, b: Record<string, unknown>) => number;
+    sortBy?: string;
+    width?: string;
+    type?: string;
+    minWidth?: string;
+    align: string;
+    headerClass: string;
+    visible: boolean;
+    customSort: boolean;
+    filterMeta?: ListColumnFilterMeta;
+    renderDefault?: (scope: { row: Record<string, unknown>; $index: number }) => VNodeChild;
+    renderHeader?: () => VNodeChild;
+  }
+
+  export interface ListActionItem {
+    icon?: string;
+    label?: string;
+    multiTarget?: boolean;
+    filterFunc?: (row: Record<string, unknown>) => boolean;
+    onClick?: (
+      target: Record<string, unknown> | Record<string, unknown>[] | null,
+      event: MouseEvent | null
+    ) => void;
+    children?: ListActionItem[];
+  }
+
+  export interface ListTableContext {
+    registerColumn: (col: ListColumnConfig) => void;
+    updateColumn: (col: ListColumnConfig) => void;
+    unregisterColumn: (id: string) => void;
+  }
+
+  export const LIST_TABLE_KEY: InjectionKey<ListTableContext> = Symbol('UListTable');
+</script>
+
 <template>
   <div class="u-list-wrapper" :class="{ '-show-table-header': showTableHeader }">
     <div
@@ -8,7 +72,6 @@
         '-show-header-right': showHeaderRight,
       }"
     >
-      <!-- Header content remains unchanged -->
       <div class="header">
         <div class="header-left">
           <div
@@ -49,8 +112,8 @@
             clear
             @change="onSearchChange"
           >
-            <template #suffix v-if="hasAvailableFilters">
-              <button class="filter-icon" @click="filterPanelActive = true">
+            <template v-if="hasAvailableFilters" #suffix>
+              <button type="button" class="filter-icon" @click="filterPanelActive = true">
                 <icon-base icon="icon-filter" :size="22" color="var(--color-white)" />
                 <p>{{ $t('commons.list.filters') }}</p>
                 <u-filter-resume
@@ -67,7 +130,7 @@
           <slot name="header-right" />
           <u-select-group
             v-if="!showTableHeader"
-            :value="computedCurrentSort"
+            :model-value="computedCurrentSort"
             :options="computedSortOptions"
             @change="updateTableSort"
           />
@@ -89,14 +152,15 @@
         <u-filter
           v-show="filterPanelActive"
           v-model="filter"
-          :data-count="currentTotal"
           v-model:search="searchBarInput"
+          :data-count="currentTotal"
           :config="filterConfig"
           @collapse="filterPanelActive = false"
           @change="onFilterChange"
         />
       </transition>
     </div>
+
     <div class="u-list-container">
       <u-contextual-menu ref="contextualMenu" :list="scopedContextualMenuItems" />
       <u-list-selection-actions
@@ -133,69 +197,197 @@
         />
       </div>
 
-      <el-table
-        ref="table"
-        :data="displayedData"
-        :default-sort="savedDefaultSort as any"
-        :show-header="showTableHeader"
-        :row-class-name="rowClassNameWrapper"
-        :row-key="isTree || reserveSelection ? rowKey : undefined"
-        :lazy="isTree"
-        :load="load"
-        class="u-list"
-        :class="{ '-is-tree': isTree, '-cursor-pointer': hasPointer }"
-        :span-method="spanMethod"
-        :border="hasBorder"
-        @selection-change="onSelectionChange"
-        @row-click="onRowClick"
-        @row-contextmenu="onRowRightClick"
-        @row-dblclick="onRowDoubleClick"
-        @sort-change="onSortChange"
-        @expand-change="onExpandChange"
-        @wheel="onScroll"
-        @cell-mouse-enter="onCellHover"
-      >
-        <template #empty>
-          <div v-if="loading || !isMounted" />
-          <slot v-else-if="filterCount === 0 && searchBarInput" name="empty">
-            <img class="empty_image" src="@/assets/images/svg/list_empty.svg" alt="" />
-            <p>{{ $t('commons.list.empty') }}</p>
-          </slot>
-          <div v-else>
-            <img src="@/assets/images/svg/list_empty_filter.svg" alt="" />
-            <p>{{ $t('commons.list.empty') }}</p>
-            <i18n-t keypath="commons.list.empty.filters.clear" tag="p">
-              <template #filterCount>{{ filterCount }}</template>
-              <template #action>
-                <button type="button" class="clear-filters-btn -button-like" @click="onClearFilters">
-                  <strong>
-                    <u>{{ $t('commons.list.empty.filters.clear.action') }}</u>
-                  </strong>
-                </button>
-              </template>
-            </i18n-t>
-          </div>
-        </template>
-        <el-table-column
-          v-if="selectable"
-          width="50"
-          type="selection"
-          :selectable="selectableFilter"
-          :reserve-selection="reserveSelection"
-        />
-        <el-table-column v-if="isTree" width="45" />
+      <!-- Hidden slot mount to register UListColumn definitions reactively -->
+      <div class="u-list__column-registry" hidden>
         <slot />
-        <el-table-column
-          v-if="hasConfigurableColumns && showTableHeader && editableColumns.length > 0"
-          width="55"
+      </div>
+
+      <div
+        ref="tableWrapperRef"
+        class="u-list__body-wrapper"
+        :style="height ? { maxHeight: height } : undefined"
+        @wheel="onScroll"
+        @mouseleave="onMouseLeaveList"
+      >
+        <table
+          ref="tableRef"
+          class="u-list u-list__table"
+          :class="{
+            '-is-tree': isTree,
+            '-cursor-pointer': hasPointer,
+            '-bordered': hasBorder,
+          }"
         >
-          <template #header>
-            <div class="column-settings" />
-          </template>
-        </el-table-column>
-        <slot name="append" />
-      </el-table>
+          <thead v-if="showTableHeader" class="u-list__head">
+            <tr class="u-list__header-row">
+              <th v-if="selectable" class="u-list__th u-list__th--selection" style="width: 50px">
+                <input
+                  ref="selectAllCheckboxRef"
+                  type="checkbox"
+                  class="u-list__checkbox"
+                  :checked="allVisibleSelected"
+                  :disabled="selectableDisplayedRows.length === 0"
+                  aria-label="Select all rows"
+                  @change="toggleAllSelection"
+                />
+              </th>
+              <th v-if="isTree" class="u-list__th u-list__th--tree" style="width: 45px" />
+              <th
+                v-for="col in visibleColumns"
+                :key="col.id"
+                class="u-list__th"
+                :class="[col.className, col.headerClass, `align-${col.align || 'center'}`]"
+                :style="{ width: col.width, minWidth: col.minWidth }"
+                :aria-sort="getAriaSort(col)"
+              >
+                <div class="cell">
+                  <button
+                    v-if="col.sortable !== false"
+                    type="button"
+                    class="u-list__sort-btn"
+                    :class="{
+                      ascending: isColumnSorted(col, 'ascending'),
+                      descending: isColumnSorted(col, 'descending'),
+                    }"
+                    @click="handleHeaderSortClick(col)"
+                  >
+                    <slot-renderer v-if="col.renderHeader" :render-fn="col.renderHeader" />
+                    <span v-else class="u-list-column-header" :title="col.label">{{ col.label }}</span>
+                    <span class="caret-wrapper" aria-hidden="true">
+                      <i class="sort-caret ascending" />
+                      <i class="sort-caret descending" />
+                    </span>
+                  </button>
+                  <template v-else>
+                    <slot-renderer v-if="col.renderHeader" :render-fn="col.renderHeader" />
+                    <span v-else class="u-list-column-header" :title="col.label">{{ col.label }}</span>
+                  </template>
+                </div>
+              </th>
+              <th
+                v-if="hasConfigurableColumns && showTableHeader && editableColumns.length > 0"
+                class="u-list__th u-list__th--settings"
+                style="width: 55px"
+              >
+                <div class="column-settings" />
+              </th>
+            </tr>
+          </thead>
+
+          <tbody class="u-list__body">
+            <tr v-if="renderedRows.length === 0" class="u-list__empty-row">
+              <td :colspan="totalColumnCount" class="u-list__empty-cell">
+                <div class="u-list__empty-text">
+                  <div v-if="loading || !isMounted" />
+                  <slot v-else-if="filterCount === 0 && searchBarInput" name="empty">
+                    <img class="empty_image" src="@/assets/images/svg/list_empty.svg" alt="" />
+                    <p>{{ $t('commons.list.empty') }}</p>
+                  </slot>
+                  <div v-else-if="filterCount > 0">
+                    <img src="@/assets/images/svg/list_empty_filter.svg" alt="" />
+                    <p>{{ $t('commons.list.empty') }}</p>
+                    <i18n-t keypath="commons.list.empty.filters.clear" tag="p">
+                      <template #filterCount>{{ filterCount }}</template>
+                      <template #action>
+                        <button type="button" class="clear-filters-btn -button-like" @click="onClearFilters">
+                          <strong>
+                            <u>{{ $t('commons.list.empty.filters.clear.action') }}</u>
+                          </strong>
+                        </button>
+                      </template>
+                    </i18n-t>
+                  </div>
+                  <slot v-else name="empty">
+                    <img class="empty_image" src="@/assets/images/svg/list_empty.svg" alt="" />
+                    <p>{{ $t('commons.list.empty') }}</p>
+                  </slot>
+                </div>
+              </td>
+            </tr>
+
+            <tr
+              v-for="entry in renderedRows"
+              :key="entry.key"
+              class="u-list-row"
+              :class="[
+                rowClassNameWrapper(entry.row, entry.index),
+                {
+                  'u-list-row--level-1': entry.level >= 1,
+                  'is-selected': isRowSelected(entry.row),
+                },
+              ]"
+              @click="onRowClick(entry.row, $event)"
+              @contextmenu="onRowRightClick(entry.row, $event)"
+              @dblclick="onRowDoubleClick(entry.row)"
+              @mouseenter="onRowHover(entry.row, $event)"
+            >
+              <td v-if="selectable" class="u-list__td u-list__td--selection" @click.stop>
+                <input
+                  type="checkbox"
+                  class="u-list__checkbox"
+                  :checked="isRowSelected(entry.row)"
+                  :disabled="!canToggleRowSelection(entry.row, entry.index)"
+                  :aria-label="`Select row ${entry.index + 1}`"
+                  @change="onCheckboxToggle(entry.row, $event)"
+                />
+              </td>
+              <td v-if="isTree" class="u-list__td u-list__td--tree" @click.stop>
+                <button
+                  v-if="hasTreeChildren(entry.row)"
+                  type="button"
+                  class="u-list__expand-btn"
+                  :style="{ marginLeft: `${entry.level * 16}px` }"
+                  :aria-expanded="isTreeExpanded(entry.row)"
+                  :aria-label="isTreeExpanded(entry.row) ? 'Collapse row' : 'Expand row'"
+                  @click="toggleTreeRow(entry.row, entry.level)"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    :class="{ '-expanded': isTreeExpanded(entry.row) }"
+                    aria-hidden="true"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              </td>
+              <template v-for="(col, colIdx) in visibleColumns" :key="col.id">
+                <td
+                  v-if="!shouldSkipCell(entry.row, entry.index, col, colIdx)"
+                  class="u-list__td"
+                  :class="[col.className, `align-${col.align || 'center'}`]"
+                  :rowspan="getCellSpan(entry.row, entry.index, col, colIdx).rowspan"
+                  :colspan="getCellSpan(entry.row, entry.index, col, colIdx).colspan"
+                  @mouseenter="onCellHover(entry.row, $event)"
+                >
+                  <div class="cell">
+                    <cell-renderer
+                      v-if="col.renderDefault"
+                      :render-fn="col.renderDefault"
+                      :row="entry.row"
+                      :index="entry.index"
+                    />
+                    <span v-else-if="col.sortProp">{{ getCellText(entry.row, col.sortProp) }}</span>
+                  </div>
+                </td>
+              </template>
+              <td
+                v-if="hasConfigurableColumns && showTableHeader && editableColumns.length > 0"
+                class="u-list__td u-list__td--settings"
+              />
+            </tr>
+            <slot name="append" />
+          </tbody>
+        </table>
+      </div>
     </div>
+
     <u-list-pagination
       v-if="showPagination"
       :key="paginationKey"
@@ -218,24 +410,33 @@
 </template>
 
 <script setup lang="ts">
+  import {
+    computed,
+    defineComponent,
+    getCurrentInstance,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    provide,
+    ref,
+    watch,
+    type PropType,
+  } from 'vue';
   import { generateId } from '@/lib/id';
   import { dsT } from '@/lib/i18n';
   import { dsLogger } from '@/lib/logger';
-  import { ElTable, ElTableColumn, TreeNode, type TableInstance } from 'element-plus';
-  import { applyFiltersToList } from '@/libs/utils/Filter';
+  import { applyFiltersToList, type FilterConfig } from '@/libs/utils/Filter';
   import { debounce } from '@/libs/utils/Debounce';
   import { orderBy } from '@/libs/utils/Sort';
   import {
-    ref,
-    computed,
-    onMounted,
-    onBeforeUnmount,
-    useSlots,
-    PropType,
-    nextTick,
-    provide,
-    getCurrentInstance,
-  } from 'vue';
+    hasSavedSort,
+    hasSavedVisibility,
+    isColumnVisible,
+    LIST_COLUMN_VISIBILITY,
+    getListSort,
+    setSort,
+    setVisibility,
+  } from '@/libs/utils/List';
 
   import UButton from '@/modules/ui/basic/UButton.vue';
   import USelectGroup from '@/modules/ui/forms/USelectGroup.vue';
@@ -250,18 +451,64 @@
   import UListSelectionActions from '@/modules/ui/data/UListSelectionActions.vue';
   import IconBase from '@/modules/ui/icons/IconBase.vue';
 
-  import {
-    setSort,
-    getListSort,
-    hasSavedSort,
-    setVisibility,
-    isColumnVisible,
-    hasSavedVisibility,
-    LIST_COLUMN_VISIBILITY,
-  } from '@/libs/utils/List';
+  type ListRow = Record<string, unknown>;
+
+  interface ContextualMenuItem {
+    label: string;
+    icon?: string;
+    onClick?: () => void;
+    children?: ContextualMenuItem[];
+  }
+
+  interface RenderedRowEntry {
+    key: string;
+    row: ListRow;
+    index: number;
+    level: number;
+  }
+
+  interface SpanResult {
+    rowspan: number;
+    colspan: number;
+  }
+
+  const SlotRenderer = defineComponent({
+    name: 'UListSlotRenderer',
+    props: {
+      renderFn: {
+        type: Function as PropType<(() => VNodeChild) | undefined>,
+        default: undefined,
+      },
+    },
+    setup(rendererProps) {
+      return () => (rendererProps.renderFn ? rendererProps.renderFn() : null);
+    },
+  });
+
+  const CellRenderer = defineComponent({
+    name: 'UListCellRenderer',
+    props: {
+      renderFn: {
+        type: Function as PropType<((scope: { row: ListRow; $index: number }) => VNodeChild) | undefined>,
+        default: undefined,
+      },
+      row: {
+        type: Object as PropType<ListRow>,
+        required: true,
+      },
+      index: {
+        type: Number,
+        required: true,
+      },
+    },
+    setup(cellProps) {
+      return () =>
+        cellProps.renderFn ? cellProps.renderFn({ row: cellProps.row, $index: cellProps.index }) : null;
+    },
+  });
 
   const props = defineProps({
-    data: { type: Array, default: () => [] },
+    data: { type: Array as PropType<unknown[]>, default: () => [] },
     total: { type: Number, default: 0 },
     pageSize: { type: Number, default: 25 },
     entityIcon: { type: String, default: 'icon-object' },
@@ -272,8 +519,8 @@
     },
     selectable: { type: Boolean, default: false },
     selectableFilter: {
-      type: Function as PropType<(row: any, index: number) => boolean>,
-      default: null,
+      type: Function as PropType<(row: ListRow, index: number) => boolean>,
+      default: undefined,
     },
     reserveSelection: { type: Boolean, default: false },
     showHeader: { type: Boolean, default: true },
@@ -285,38 +532,48 @@
     hasConfigurableColumns: { type: Boolean, default: true },
     isTree: { type: Boolean, default: false },
     showCounts: { type: Boolean, default: true },
-    rowClassName: { type: Function },
+    rowClassName: {
+      type: Function as PropType<((info: { row: ListRow; rowIndex: number }) => string) | undefined>,
+      default: undefined,
+    },
     listKey: { type: String, default: 'list' },
     rowKey: { type: String, default: 'id' },
-    height: { type: String },
-    listActions: { type: Array, default: () => [] },
+    height: { type: String, default: undefined },
+    listActions: { type: Array as PropType<ListActionItem[]>, default: () => [] },
     searchFunction: {
-      type: Function,
-      default: (row: any, searchInput = '') => {
+      type: Function as PropType<(row: ListRow, searchInput?: string) => boolean>,
+      default: (row: ListRow, searchInput = '') => {
         if (!row.name) return true;
-        return row.name?.toLowerCase().includes(searchInput?.toLowerCase());
+        return String(row.name).toLowerCase().includes(searchInput.toLowerCase());
       },
     },
-    defaultSort: { type: Object, default: () => ({}) },
+    defaultSort: {
+      type: Object as PropType<{ prop?: string; order?: string }>,
+      default: () => ({}),
+    },
     sortOptions: {
-      type: Array<{ label: string; prop: string; order: string }>,
+      type: Array as PropType<Array<{ label: string; prop: string; order: string }>>,
       default: () => [],
-      validator: (options: { label: string; prop: string; order: string }[]) =>
+      validator: (options: Array<{ label: string; prop: string; order: string }>) =>
         options.every((o) => o.label && o.prop && ['ascending', 'descending'].includes(o.order)),
     },
     load: {
-      type: Function as PropType<(row: any, treeNode: TreeNode, resolve: (data: any[]) => void) => void>,
+      type: Function as PropType<
+        ((row: ListRow, treeNode: TreeNodeInfo, resolve: (data: ListRow[]) => void) => void) | undefined
+      >,
+      default: undefined,
     },
     loading: { type: Boolean, default: false },
-    extraFilterConfig: { type: Object, default: () => ({}) },
+    extraFilterConfig: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     spanMethod: {
       type: Function as PropType<
-        (data: {
-          row: any;
-          rowIndex: number;
-          column: any;
-          columnIndex: number;
-        }) => number[] | { rowspan: number; colspan: number } | undefined
+        | ((data: {
+            row: ListRow;
+            rowIndex: number;
+            column: ListColumnConfig;
+            columnIndex: number;
+          }) => number[] | { rowspan: number; colspan: number } | undefined)
+        | undefined
       >,
       default: undefined,
     },
@@ -324,7 +581,7 @@
     backendSortable: { type: Boolean, default: false },
     hasBorder: { type: Boolean, default: false },
     storeFiltersUrl: { type: Boolean, default: true },
-    dataNavInput: { type: String, default: null },
+    dataNavInput: { type: String as PropType<string | null>, default: null },
   });
 
   const emit = defineEmits([
@@ -341,19 +598,22 @@
     'expand-change',
   ]);
 
-  const table = ref<TableInstance | null>(null);
+  const tableRef = ref<HTMLTableElement | null>(null);
+  const tableWrapperRef = ref<HTMLDivElement | null>(null);
+  const selectAllCheckboxRef = ref<HTMLInputElement | null>(null);
   const contextualMenu = ref<InstanceType<typeof UContextualMenu> | null>(null);
   const columnSettingsPopper = ref<InstanceType<typeof UListColumnSettings> | null>(null);
   const settingsButton = ref<InstanceType<typeof IconBase> | null>(null);
-  const contextualMenuTarget = ref<any>(null);
-  const editableColumns = ref<any[]>([]);
-  const selection = ref<any[]>([]);
+
+  const columns = ref<ListColumnConfig[]>([]);
+  const contextualMenuTarget = ref<ListRow | null>(null);
+  const editableColumns = ref<Array<{ key: string; label: string }>>([]);
+  const selection = ref<ListRow[]>([]);
   const defaultVisibility = ref<Record<string, string>>({});
   const columnVisibility = ref<Record<string, boolean>>({});
-  const filter = ref<Record<string, any>>({});
-  const filterConfig = ref<Record<string, any>>({});
+  const filter = ref<Record<string, unknown>>({});
+  const filterConfig = ref<Record<string, FilterConfig & Record<string, unknown>>>({});
   const currentSort = ref<{ prop: string; order: string } | null>(null);
-  const columnSortedComponent = ref<any>(null);
   const isSettingsPopperActive = ref(false);
   const filterPanelActive = ref(false);
   const rightClickEvent = ref<MouseEvent | null>(null);
@@ -361,18 +621,48 @@
   const filterChangeDebouncer = ref<(() => void) | null>(null);
   const searchChangeDebouncer = ref<(() => void) | null>(null);
   const onChangeDebouncer = ref<(() => void) | null>(null);
-  const hoverElementPosition = ref<any>({});
-  const currentRowHover = ref<any>(null);
+  const hoverElementPosition = ref<{ top?: number; height?: number; bottom?: number }>({});
+  const currentRowHover = ref<ListRow | null>(null);
   const oldRowNodeHover = ref<HTMLElement | null>(null);
   const rowButtonsVisible = ref(false);
   const isScrolling = ref(false);
-  const scrollingTimeout = ref<any | null>(null);
+  const scrollingTimeout = ref<ReturnType<typeof setTimeout> | null>(null);
   const isMounted = ref(false);
   const currentPage = ref(1);
   const defaultPage = ref(1);
   const paginationKey = ref('defaultPaginationKey');
+  const expandedKeys = ref<Record<string, boolean>>({});
+  const loadedChildren = ref<Record<string, ListRow[]>>({});
+
   provide('listKey', props.listKey);
   provide('columnVisibility', columnVisibility.value);
+
+  const registerColumn = (col: ListColumnConfig) => {
+    const idx = columns.value.findIndex((c) => c.id === col.id);
+    if (idx === -1) {
+      columns.value.push({ ...col, customSort: props.backendSortable && col.sortable !== false });
+    } else {
+      columns.value[idx] = { ...col, customSort: props.backendSortable && col.sortable !== false };
+    }
+  };
+
+  const updateColumn = (col: ListColumnConfig) => {
+    const idx = columns.value.findIndex((c) => c.id === col.id);
+    if (idx !== -1) {
+      columns.value[idx] = { ...col, customSort: props.backendSortable && col.sortable !== false };
+    }
+  };
+
+  const unregisterColumn = (id: string) => {
+    columns.value = columns.value.filter((c) => c.id !== id);
+  };
+
+  provide(LIST_TABLE_KEY, {
+    registerColumn,
+    updateColumn,
+    unregisterColumn,
+  });
+
   interface OptionalRoute {
     query: Record<string, unknown>;
   }
@@ -383,59 +673,134 @@
   const route = (instance?.appContext.config.globalProperties.$route ?? null) as OptionalRoute | null;
   const router = (instance?.appContext.config.globalProperties.$router ?? null) as OptionalRouter | null;
 
-  // Computed properties
-  const savedDefaultSort = computed(() => {
-    let sort;
-    if (props.listKey && hasSavedSort(props.listKey)) {
-      sort = getListSort(props.listKey);
-    } else {
-      sort = props.defaultSort;
+  const getRowId = (row: ListRow, fallbackIndex: number): string => {
+    const raw = row[props.rowKey];
+    if (raw !== undefined && raw !== null) return String(raw);
+    return `row-${fallbackIndex}`;
+  };
+
+  const visibleColumns = computed<ListColumnConfig[]>(() => {
+    return columns.value.filter((col) => {
+      const fullKey = `${props.listKey}@${col.columnKey}`;
+      if (col.columnKey && columnVisibility.value[fullKey] !== undefined) {
+        return columnVisibility.value[fullKey];
+      }
+      return col.visible;
+    });
+  });
+
+  const totalColumnCount = computed(() => {
+    let count = visibleColumns.value.length;
+    if (props.selectable) count += 1;
+    if (props.isTree) count += 1;
+    if (props.hasConfigurableColumns && props.showTableHeader && editableColumns.value.length > 0) {
+      count += 1;
     }
+    return Math.max(1, count);
+  });
+
+  const savedDefaultSort = computed(() => {
+    const sort =
+      props.listKey && hasSavedSort(props.listKey) ? getListSort(props.listKey) : props.defaultSort;
     if (sort && sort.prop && (sort.order === 'ascending' || sort.order === 'descending')) {
-      return sort;
+      return { prop: sort.prop, order: sort.order };
     }
     return undefined;
   });
 
-  const filteredData = computed(() => {
-    if (!isMounted.value || !props.data) return [];
+  const rawRows = computed<ListRow[]>(() => (props.data || []) as ListRow[]);
+
+  const filteredData = computed<ListRow[]>(() => {
+    if (!isMounted.value || !rawRows.value.length) return [];
     const res = props.searchFunction
-      ? props.data.filter((a) => props.searchFunction!(a, searchBarInput.value))
-      : props.data;
-    return applyFiltersToList(res, filter.value, filterConfig.value);
+      ? rawRows.value.filter((a) => props.searchFunction(a, searchBarInput.value))
+      : rawRows.value;
+    return applyFiltersToList(res, filter.value, filterConfig.value) as ListRow[];
   });
 
-  const isRemoteData = computed(() => !!props.total && props.total > 0);
-
-  const paginatedData = computed(() => {
-    if (isRemoteData.value && props.data?.length) return props.data;
-    if (!filteredData.value.length) return [];
+  const sortedData = computed<ListRow[]>(() => {
     const sort = currentSort.value;
-    if (sort && columnSortedComponent.value) {
-      return orderBy(
-        filteredData.value,
-        sort.prop,
-        sort.order,
-        columnSortedComponent.value.sortMethod,
-        columnSortedComponent.value.sortBy
-      ).slice((currentPage.value - 1) * props.pageSize, currentPage.value * props.pageSize);
+    if (!sort || !sort.prop || !sort.order || props.backendSortable) {
+      return filteredData.value;
     }
-    return filteredData.value.slice(
+    const col = columns.value.find((c) => c.sortProp === sort.prop || c.columnKey === sort.prop);
+    return orderBy(filteredData.value, sort.prop, sort.order, col?.sortMethod, col?.sortBy);
+  });
+
+  const isRemoteData = computed(() => Boolean(props.total && props.total > 0));
+
+  const paginatedData = computed<ListRow[]>(() => {
+    if (isRemoteData.value && rawRows.value.length) return rawRows.value;
+    if (!sortedData.value.length) return [];
+    return sortedData.value.slice(
       (currentPage.value - 1) * props.pageSize,
       currentPage.value * props.pageSize
     );
   });
 
-  const displayedData = computed(() => (props.showPagination ? paginatedData.value : filteredData.value));
+  const displayedData = computed<ListRow[]>(() =>
+    props.showPagination ? paginatedData.value : sortedData.value
+  );
+
+  const flattenTreeRows = (rows: ListRow[], level: number, prefix: string): RenderedRowEntry[] => {
+    const output: RenderedRowEntry[] = [];
+    rows.forEach((row, idx) => {
+      const id = getRowId(row, idx);
+      const key = `${prefix}${id}`;
+      output.push({ key, row, index: output.length, level });
+      if (props.isTree && expandedKeys.value[id]) {
+        const inlineChildren = Array.isArray(row.children) ? (row.children as ListRow[]) : [];
+        const lazyChildren = loadedChildren.value[id] ?? [];
+        const children = lazyChildren.length > 0 ? lazyChildren : inlineChildren;
+        if (children.length > 0) {
+          output.push(...flattenTreeRows(children, level + 1, `${key}/`));
+        }
+      }
+    });
+    return output;
+  };
+
+  const renderedRows = computed<RenderedRowEntry[]>(() => {
+    if (!props.isTree) {
+      return displayedData.value.map((row, index) => ({
+        key: getRowId(row, index),
+        row,
+        index,
+        level: 0,
+      }));
+    }
+    return flattenTreeRows(displayedData.value, 0, '');
+  });
+
+  const selectableDisplayedRows = computed<ListRow[]>(() => {
+    return renderedRows.value
+      .filter((entry) => canToggleRowSelection(entry.row, entry.index))
+      .map((entry) => entry.row);
+  });
+
+  const allVisibleSelected = computed(() => {
+    if (selectableDisplayedRows.value.length === 0) return false;
+    return selectableDisplayedRows.value.every((row) => isRowSelected(row));
+  });
+
+  const someVisibleSelected = computed(() => {
+    return selectableDisplayedRows.value.some((row) => isRowSelected(row));
+  });
+
+  watch([allVisibleSelected, someVisibleSelected, selectAllCheckboxRef], () => {
+    if (selectAllCheckboxRef.value) {
+      selectAllCheckboxRef.value.indeterminate = someVisibleSelected.value && !allVisibleSelected.value;
+    }
+  });
 
   const currentTotal = computed(() => props.total || filteredData.value.length);
-
   const filterCount = computed(() => Object.keys(filter.value).length);
 
   const formsattedListCount = computed(() => {
     if (props.total) return currentTotal.value;
-    if (filterCount.value !== 0 || searchBarInput.value !== '')
-      return `${filteredData.value.length} / ${props.data?.length || 0}`;
+    if (filterCount.value !== 0 || searchBarInput.value !== '') {
+      return `${filteredData.value.length} / ${rawRows.value.length}`;
+    }
     return filteredData.value.length;
   });
 
@@ -444,19 +809,16 @@
   const scopedContextualMenuItems = computed(() =>
     props.listActions
       .filter(
-        (i: any) =>
-          !i.hasOwnProperty('filterFunc') ||
-          (contextualMenuTarget.value && (i as any).filterFunc(contextualMenuTarget.value))
+        (item) =>
+          !item.filterFunc || (contextualMenuTarget.value && item.filterFunc(contextualMenuTarget.value))
       )
-      .map((i: any) => getScopedContextualMenuItem(i))
+      .map((item) => getScopedContextualMenuItem(item))
   );
 
   const showHeaderRight = computed(() => props.showCounts && !props.showPagination);
 
-  const slots = useSlots();
-
   const computedCurrentSort = computed(() => {
-    if (!currentSort.value) return null;
+    if (!currentSort.value) return undefined;
     const { prop, order } = currentSort.value;
     const key = `${prop}#${order}`;
     return { value: key, prop, order };
@@ -470,62 +832,199 @@
     })
   );
 
-  // Lifecycle hooks
-  onMounted(() => {
-    parseTableColumns();
-    const tableWrapper = table.value?.$refs.bodyWrapper as HTMLDivElement | undefined;
-    tableWrapper?.addEventListener('mouseleave', onMouseLeaveList);
-    editableColumns.value = generateEditableColumnList();
-    filterConfig.value = generateFilterConfig();
-    filter.value = parseFiltersFromUrl();
-    searchBarInput.value = parseSearchInputFromUrl();
-    emit('filter-change', filter.value);
-    const sort = currentSort.value || savedDefaultSort.value;
-    if (sort && sort.prop && sort.order) updateTableSort({ prop: sort.prop, order: sort.order });
-    setTimeout(() => {
-      isMounted.value = true;
-      setDefaultPage(parsePageFromUrl() || 1);
-      onChange();
-    }, 50);
-  });
+  const isRowSelected = (row: ListRow): boolean => {
+    if (props.reserveSelection && props.rowKey && row[props.rowKey] !== undefined) {
+      return selection.value.some((s) => s[props.rowKey] === row[props.rowKey]);
+    }
+    return selection.value.includes(row);
+  };
 
-  onBeforeUnmount(() => {
-    const tableWrapper = table.value?.$refs.bodyWrapper as HTMLDivElement | undefined;
-    tableWrapper?.removeEventListener('mouseleave', onMouseLeaveList);
-  });
+  const canToggleRowSelection = (row: ListRow, index = 0): boolean => {
+    return props.selectable && (!props.selectableFilter || props.selectableFilter(row, index));
+  };
 
-  function onScroll(evt: WheelEvent) {
+  const toggleRowSelection = (row: ListRow, selected?: boolean) => {
+    const currentlySelected = isRowSelected(row);
+    const nextSelected = selected !== undefined ? selected : !currentlySelected;
+    if (nextSelected && !currentlySelected) {
+      selection.value = [...selection.value, row];
+    } else if (!nextSelected && currentlySelected) {
+      selection.value = selection.value.filter((item) => {
+        if (props.reserveSelection && props.rowKey && row[props.rowKey] !== undefined) {
+          return item[props.rowKey] !== row[props.rowKey];
+        }
+        return item !== row;
+      });
+    }
+    emit('selection-change', selection.value);
+  };
+
+  const clearSelection = () => {
+    selection.value = [];
+    emit('selection-change', selection.value);
+  };
+
+  const toggleAllSelection = () => {
+    if (allVisibleSelected.value) {
+      if (props.reserveSelection) {
+        const visibleIds = new Set(selectableDisplayedRows.value.map((r) => r[props.rowKey]));
+        selection.value = selection.value.filter((item) => !visibleIds.has(item[props.rowKey]));
+      } else {
+        selection.value = [];
+      }
+    } else {
+      const next = props.reserveSelection ? [...selection.value] : [];
+      for (const row of selectableDisplayedRows.value) {
+        const exists = next.some((item) =>
+          props.reserveSelection && props.rowKey && row[props.rowKey] !== undefined
+            ? item[props.rowKey] === row[props.rowKey]
+            : item === row
+        );
+        if (!exists) next.push(row);
+      }
+      selection.value = next;
+    }
+    emit('selection-change', selection.value);
+  };
+
+  const selectAll = () => {
+    toggleAllSelection();
+  };
+
+  const onSelectionChange = (newSelection: ListRow[]) => {
+    selection.value = [...newSelection];
+    emit('selection-change', selection.value);
+  };
+
+  const onSelectAllAcrossPages = () => {
+    onSelectionChange(rawRows.value);
+  };
+
+  const onCheckboxToggle = (row: ListRow, event: Event) => {
+    const checked = (event.target as HTMLInputElement).checked;
+    toggleRowSelection(row, checked);
+  };
+
+  const getSortProp = (col: ListColumnConfig): string => col.sortProp || col.columnKey;
+
+  const isColumnSorted = (col: ListColumnConfig, order: 'ascending' | 'descending'): boolean => {
+    const prop = getSortProp(col);
+    return currentSort.value?.prop === prop && currentSort.value?.order === order;
+  };
+
+  const getAriaSort = (col: ListColumnConfig): 'ascending' | 'descending' | 'none' | undefined => {
+    if (col.sortable === false) return undefined;
+    if (isColumnSorted(col, 'ascending')) return 'ascending';
+    if (isColumnSorted(col, 'descending')) return 'descending';
+    return 'none';
+  };
+
+  const handleHeaderSortClick = (col: ListColumnConfig) => {
+    const prop = getSortProp(col);
+    const nextOrder =
+      currentSort.value?.prop === prop && currentSort.value.order === 'ascending'
+        ? 'descending'
+        : 'ascending';
+    sort(prop, nextOrder);
+  };
+
+  const sort = (prop: string, order: string) => {
+    onSortChange({ prop, order });
+  };
+
+  const updateTableSort = (sortPayload: { prop: string; order: string }) => {
+    if (!sortPayload) return;
+    sort(sortPayload.prop, sortPayload.order);
+  };
+
+  const onSortChange = (event: { prop: string | null; order: string | null }) => {
+    const prop = event.prop ?? '';
+    const order = event.order ?? '';
+    if (props.listKey) setSort({ list: props.listKey, value: { prop, order } });
+    currentSort.value = { prop, order };
+    emit('sort-change', event);
+    setDefaultPage(1);
+    onChange();
+  };
+
+  const hasTreeChildren = (row: ListRow): boolean => {
+    if (Array.isArray(row.children) && row.children.length > 0) return true;
+    return Boolean(row.hasChildren);
+  };
+
+  const isTreeExpanded = (row: ListRow): boolean => {
+    return Boolean(expandedKeys.value[getRowId(row, 0)]);
+  };
+
+  const toggleTreeRow = (row: ListRow, level: number) => {
+    const id = getRowId(row, 0);
+    const next = !expandedKeys.value[id];
+    expandedKeys.value = { ...expandedKeys.value, [id]: next };
+
+    if (next && props.load && !loadedChildren.value[id] && !Array.isArray(row.children)) {
+      props.load(row, { expanded: next, loading: true, level }, (children) => {
+        loadedChildren.value = { ...loadedChildren.value, [id]: children };
+      });
+    }
+    emit('expand-change', row, next);
+  };
+
+  const getCellSpan = (row: ListRow, rowIndex: number, col: ListColumnConfig, colIdx: number): SpanResult => {
+    if (!props.spanMethod) return { rowspan: 1, colspan: 1 };
+    const res = props.spanMethod({ row, rowIndex, column: col, columnIndex: colIdx });
+    if (Array.isArray(res)) {
+      return { rowspan: res[0] ?? 1, colspan: res[1] ?? 1 };
+    }
+    if (res && typeof res === 'object') {
+      return { rowspan: res.rowspan, colspan: res.colspan };
+    }
+    return { rowspan: 1, colspan: 1 };
+  };
+
+  const shouldSkipCell = (row: ListRow, rowIndex: number, col: ListColumnConfig, colIdx: number): boolean => {
+    const span = getCellSpan(row, rowIndex, col, colIdx);
+    return span.rowspan === 0 || span.colspan === 0;
+  };
+
+  const getCellText = (row: ListRow, prop: string): string => {
+    const val = row[prop];
+    return val === undefined || val === null ? '' : String(val);
+  };
+
+  const rowClassNameWrapper = (row: ListRow, rowIndex: number): string => {
+    return props.rowClassName ? props.rowClassName({ row, rowIndex }) : '';
+  };
+
+  const onScroll = (evt: WheelEvent) => {
     emit('scroll');
     if (evt.deltaY > 0) checkScrolledToBottom();
     rowButtonsVisible.value = false;
     isScrolling.value = true;
     if (scrollingTimeout.value) clearTimeout(scrollingTimeout.value);
-    scrollingTimeout.value = setTimeout(() => (isScrolling.value = false), 150);
-  }
+    scrollingTimeout.value = setTimeout(() => {
+      isScrolling.value = false;
+    }, 150);
+  };
 
-  function checkScrolledToBottom() {
-    const tableWrapperEl = table.value?.$el.querySelector('div.el-table__body-wrapper') as
-      HTMLDivElement | undefined;
+  const checkScrolledToBottom = () => {
+    const wrapper = tableWrapperRef.value;
     const BOTTOM_OFFSET = 150;
-    if (tableWrapperEl) {
-      const heightTableWrapper = tableWrapperEl.scrollHeight - tableWrapperEl.offsetHeight;
-      if (tableWrapperEl.scrollTop + BOTTOM_OFFSET > heightTableWrapper) {
+    if (wrapper) {
+      const heightTableWrapper = wrapper.scrollHeight - wrapper.offsetHeight;
+      if (wrapper.scrollTop + BOTTOM_OFFSET > heightTableWrapper) {
         emit('scrolled-to-bottom');
       }
-    } else {
-      // Handle case where tableWrapperEl is not found, maybe log an error
-      dsLogger.error('Table body wrapper not found for scroll check.');
     }
-  }
+  };
 
-  function setDefaultPage(page: number) {
+  const setDefaultPage = (page: number) => {
     defaultPage.value = page;
     currentPage.value = page;
     paginationKey.value = generateId();
-  }
+  };
 
-  function onLeaveRowButtons(event: MouseEvent) {
-    const relatedTarget = event.relatedTarget as HTMLElement;
+  const onLeaveRowButtons = (event: MouseEvent) => {
+    const relatedTarget = event.relatedTarget as HTMLElement | null;
     if (
       !relatedTarget?.classList.contains('u-list-row-buttons') &&
       relatedTarget?.tagName?.toLowerCase() !== 'td'
@@ -533,82 +1032,93 @@
       rowButtonsVisible.value = false;
       oldRowNodeHover.value?.classList.remove('color-hover');
     }
-  }
+  };
 
-  function rowClassNameWrapper({ row, rowIndex }: { row: any; rowIndex: number }) {
-    let res = 'u-list-row';
-    if (props.rowClassName) res += ` ${props.rowClassName({ row, rowIndex })}`;
-    return res;
-  }
-
-  function onCellHover(row: any, column: any, cell: HTMLElement) {
-    if (oldRowNodeHover.value && cell.parentNode !== oldRowNodeHover.value) {
+  const onRowHover = (row: ListRow, event: MouseEvent) => {
+    const tr = event.currentTarget as HTMLElement | null;
+    if (oldRowNodeHover.value && tr !== oldRowNodeHover.value) {
       oldRowNodeHover.value.classList.remove('color-hover');
       rowButtonsVisible.value = false;
     }
-    if (!isScrolling.value && cell.parentNode instanceof HTMLElement) {
-      showRowButtons(row, cell.parentNode);
+    if (!isScrolling.value && tr) {
+      showRowButtons(row, tr);
     }
-  }
+  };
 
-  function onMouseLeaveList(event: MouseEvent) {
+  const onCellHover = (row: ListRow, event: MouseEvent) => {
+    const cell = event.currentTarget as HTMLElement | null;
+    const rowEl = cell?.parentNode instanceof HTMLElement ? cell.parentNode : null;
+    if (oldRowNodeHover.value && rowEl !== oldRowNodeHover.value) {
+      oldRowNodeHover.value.classList.remove('color-hover');
+      rowButtonsVisible.value = false;
+    }
+    if (!isScrolling.value && rowEl) {
+      showRowButtons(row, rowEl);
+    }
+  };
+
+  const onMouseLeaveList = (event: MouseEvent) => {
     const relatedTarget = event.relatedTarget as Element | null;
     if (
       !relatedTarget?.classList.contains('u-list-row-buttons') &&
       !['button', 'svg', 'path', 'td'].includes(relatedTarget?.nodeName?.toLowerCase() || '')
     ) {
       rowButtonsVisible.value = false;
-      if (oldRowNodeHover.value) {
-        oldRowNodeHover.value?.classList.remove('color-hover');
-      }
+      oldRowNodeHover.value?.classList.remove('color-hover');
     }
-  }
+  };
 
-  function showRowButtons(row: any, rowElement: HTMLElement) {
+  const showRowButtons = (row: ListRow, rowElement: HTMLElement) => {
     currentRowHover.value = row;
     oldRowNodeHover.value = rowElement;
-    if (oldRowNodeHover.value) {
-      oldRowNodeHover.value.classList.add('color-hover');
-      const posTab = (table.value?.$refs.bodyWrapper as HTMLDivElement).getBoundingClientRect();
-      hoverElementPosition.value = oldRowNodeHover.value.getBoundingClientRect();
-      const isRowInTable = Math.trunc(hoverElementPosition.value.top) >= Math.trunc(posTab.top);
-      const isRowWithinTable = Math.trunc(hoverElementPosition.value.bottom) <= Math.trunc(posTab.bottom);
-      rowButtonsVisible.value = isRowInTable && isRowWithinTable;
-    } else {
+    rowElement.classList.add('color-hover');
+    const wrapper = tableWrapperRef.value;
+    if (!wrapper) {
       rowButtonsVisible.value = false;
+      return;
     }
-  }
+    const posTab = wrapper.getBoundingClientRect();
+    const rowRect = rowElement.getBoundingClientRect();
+    hoverElementPosition.value = rowRect;
+    const isRowInTable = Math.trunc(rowRect.top) >= Math.trunc(posTab.top);
+    const isRowWithinTable = Math.trunc(rowRect.bottom) <= Math.trunc(posTab.bottom);
+    rowButtonsVisible.value = isRowInTable && isRowWithinTable;
+  };
 
-  function getScopedContextualMenuItem(item: any) {
-    const res: any = {};
+  const getScopedContextualMenuItem = (item: ListActionItem): ContextualMenuItem => {
+    const res: ContextualMenuItem = {
+      label: item.label ?? '',
+    };
     if (item.icon) res.icon = item.icon;
-    if (item.label) res.label = item.label;
     if (item.onClick) {
-      res.onClick = () =>
-        item.multiTarget
-          ? item.onClick([contextualMenuTarget.value], rightClickEvent.value)
-          : item.onClick(contextualMenuTarget.value, rightClickEvent.value);
+      res.onClick = () => {
+        if (item.multiTarget) {
+          const target = contextualMenuTarget.value ? [contextualMenuTarget.value] : [];
+          item.onClick?.(target, rightClickEvent.value);
+        } else {
+          item.onClick?.(contextualMenuTarget.value, rightClickEvent.value);
+        }
+      };
     }
-    if (item.children) res.children = item.children.map((child: any) => getScopedContextualMenuItem(child));
+    if (item.children) {
+      res.children = item.children.map((child) => getScopedContextualMenuItem(child));
+    }
     return res;
-  }
+  };
 
-  function onSelectionChange(newSelection: any[]) {
-    selection.value = [...newSelection];
-    emit('selection-change', selection.value);
-  }
-
-  function onRowClick(row: any, column: any, event: MouseEvent) {
-    let rowNode: HTMLElement | null = event.target instanceof HTMLElement ? event.target : null;
+  const onRowClick = (row: ListRow, event: MouseEvent) => {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (target?.closest('button, a, input')) return;
+    let rowNode: HTMLElement | null = target;
     while (rowNode && !rowNode.classList.contains('u-list-row')) {
       rowNode = rowNode.parentNode instanceof HTMLElement ? rowNode.parentNode : null;
     }
     if (rowNode) showRowButtons(row, rowNode);
     if (canToggleRowSelection(row)) toggleRowSelection(row);
     emit('row-click', row);
-  }
+  };
 
-  function onRowRightClick(row: any, col: any, event: MouseEvent) {
+  const onRowRightClick = (row: ListRow, event: MouseEvent) => {
     if ((event.target as HTMLElement).matches('.u-list-row-buttons, .u-list-row-buttons *')) return;
     if (scopedContextualMenuItems.value.length > 0) {
       if (canToggleRowSelection(row)) {
@@ -616,65 +1126,38 @@
         toggleRowSelection(row, true);
       }
       rightClickEvent.value = event;
-      openContextualMenu(row, event);
+      contextualMenuTarget.value = row;
+      contextualMenu.value?.showMenu({ x: event.clientX, y: event.clientY });
+      event.preventDefault();
     }
     emit('row-rightclick', row, event);
-  }
+  };
 
-  function onPaginationPageChange(page: number) {
+  const onRowDoubleClick = (row: ListRow) => {
+    emit('row-dblclick', row);
+  };
+
+  const onPaginationPageChange = (page: number) => {
     currentPage.value = page;
     onChange();
-  }
+  };
 
-  function openContextualMenu(row: any, event: MouseEvent) {
-    contextualMenuTarget.value = row;
-    contextualMenu.value?.showMenu({ x: event.clientX, y: event.clientY });
-    event.preventDefault();
-  }
-
-  function onRowDoubleClick(row: any) {
-    emit('row-dblclick', row);
-  }
-
-  function canToggleRowSelection(row: any) {
-    return props.selectable && (!props.selectableFilter || props.selectableFilter(row, 0));
-  }
-
-  function toggleRowSelection(row: any, selected?: boolean) {
-    table.value?.toggleRowSelection(row, selected);
-  }
-
-  function onSettingsClick() {
+  const onSettingsClick = () => {
     nextTick(() => columnSettingsPopper.value?.showSettings());
-  }
+  };
 
-  function onClearFilters() {
+  const onClearFilters = () => {
     filter.value = {};
     searchBarInput.value = '';
     onFilterChange();
-  }
+  };
 
-  function onSettingsExit() {
-    setTimeout(() => (isSettingsPopperActive.value = false), 100);
-  }
+  const onSettingsExit = () => {
+    setTimeout(() => {
+      isSettingsPopperActive.value = false;
+    }, 100);
+  };
 
-  function updateTableSort(sort: { prop: string; order: string }) {
-    const { prop, order } = sort;
-    table.value?.sort(prop, order);
-  }
-
-  function onSortChange(event: { prop: string | null; order: string | null }) {
-    const prop = event.prop ?? '';
-    const order = event.order ?? '';
-    if (props.listKey) setSort({ list: props.listKey, value: { prop, order } });
-    currentSort.value = { prop, order };
-    emit('sort-change', event);
-    setDefaultPage(1);
-    columnSortedComponent.value = slots.default?.().find((c) => c.props?.columnKey === prop);
-    onChange();
-  }
-
-  // Gestion des changements de visibilité
   const onColumnVisibilityChange = (column: string, value: boolean) => {
     columnVisibility.value[column] = value;
     setVisibility({
@@ -683,24 +1166,12 @@
     });
   };
 
-  function clearSelection() {
-    table.value?.clearSelection();
-  }
-
-  function selectAll() {
-    table.value?.toggleAllSelection();
-  }
-
-  function onSelectAllAcrossPages() {
-    onSelectionChange(props.data || []);
-  }
-
-  function xPosActionBtn() {
-    const posTab = table.value?.$el.getBoundingClientRect();
+  const xPosActionBtn = (): number => {
+    const posTab = tableRef.value?.getBoundingClientRect();
     return posTab ? window.innerWidth - posTab.right + 30 : 0;
-  }
+  };
 
-  function onChange(timeout = 50) {
+  const onChange = (timeout = 50) => {
     if (!onChangeDebouncer.value) {
       onChangeDebouncer.value = debounce(async () => {
         if (route && props.storeFiltersUrl) {
@@ -720,12 +1191,14 @@
           }
           if (shouldChangeRoute && router) await router.replace({ query }).catch(() => {});
         }
-        const filters: Record<string, any> = {};
+        const filters: Record<string, unknown> = {};
         for (const key of Object.keys(filter.value)) {
-          filters[filterConfig.value[key].property] = {
-            type: filterConfig.value[key].type,
-            value: filter.value[key],
-          };
+          if (filterConfig.value[key]) {
+            filters[String(filterConfig.value[key].property)] = {
+              type: filterConfig.value[key].type,
+              value: filter.value[key],
+            };
+          }
         }
         emit('change', {
           page: currentPage.value,
@@ -736,12 +1209,10 @@
         });
       }, timeout);
     }
-    if (onChangeDebouncer.value) {
-      onChangeDebouncer.value();
-    }
-  }
+    onChangeDebouncer.value?.();
+  };
 
-  function onFilterChange() {
+  const onFilterChange = () => {
     if (!filterChangeDebouncer.value) {
       filterChangeDebouncer.value = debounce(
         async () => {
@@ -751,52 +1222,56 @@
         isRemoteData.value ? 800 : 250
       );
     }
-    if (filterChangeDebouncer.value) {
-      filterChangeDebouncer.value();
-    }
-  }
+    filterChangeDebouncer.value?.();
+  };
 
-  function onSearchChange(search: string) {
+  const onSearchChange = (search: string) => {
     if (!searchChangeDebouncer.value) {
       searchChangeDebouncer.value = debounce(async () => {
         emit('search-change', search);
         await onFilterOrSearchChange();
       }, 250);
     }
-    if (searchChangeDebouncer.value) {
-      searchChangeDebouncer.value();
-    }
-  }
+    searchChangeDebouncer.value?.();
+  };
 
-  async function onFilterOrSearchChange() {
+  const onFilterOrSearchChange = async () => {
     setDefaultPage(1);
     onChange(700);
     if (props.storeFiltersUrl) {
       await clearURLFilters();
       await setFiltersInUrl();
     }
-  }
+  };
 
-  function onExpandChange(row: any, expanded: boolean | any[]) {
-    emit('expand-change', row, expanded);
-  }
+  const getFilterUrlKey = (filterKey: string) => `f_${filterKey}`;
 
-  function getFilterUrlKey(filterKey: string) {
-    return `f_${filterKey}`;
-  }
+  const parseDateFilterValue = (content: Array<string | null>) => {
+    if (!content || content.length !== 2 || (content[0] === null && content[1] === null)) {
+      return [null, null];
+    }
+    const res = [
+      content[0] === null ? null : new Date(content[0]),
+      content[1] === null ? null : new Date(content[1]),
+    ];
+    if ((res[0] && Number.isNaN(res[0].getTime())) || (res[1] && Number.isNaN(res[1].getTime()))) {
+      throw new Error('Invalid date');
+    }
+    return res;
+  };
 
-  function parseFiltersFromUrl() {
-    const res: Record<string, any> = {};
+  const parseFiltersFromUrl = (): Record<string, unknown> => {
+    const res: Record<string, unknown> = {};
     if (!route?.query) return res;
     for (const key of Object.keys(filterConfig.value)) {
       const urlKey = getFilterUrlKey(key);
       if (route.query[urlKey]) {
         try {
           if (filterConfig.value[key].type === 'daterange') {
-            const content = JSON.parse(route.query[urlKey] as string);
+            const content = JSON.parse(String(route.query[urlKey])) as Array<string | null>;
             res[key] = parseDateFilterValue(content);
           } else {
-            res[key] = JSON.parse(route.query[urlKey] as string);
+            res[key] = JSON.parse(String(route.query[urlKey]));
           }
         } catch {
           dsLogger.error(`Could not parse filter key ${key}`);
@@ -804,28 +1279,17 @@
       }
     }
     return res;
-  }
+  };
 
-  function parseSearchInputFromUrl() {
+  const parseSearchInputFromUrl = () => {
     return route?.query?.['list-search'] ? String(route.query['list-search']) : '';
-  }
+  };
 
-  function parsePageFromUrl() {
-    return route?.query?.page ? parseInt(route.query.page as string, 10) : 1;
-  }
+  const parsePageFromUrl = () => {
+    return route?.query?.page ? Number.parseInt(String(route.query.page), 10) : 1;
+  };
 
-  function parseDateFilterValue(content: any[]) {
-    if (!content || content.length !== 2 || (content[0] === null && content[1] === null)) return [null, null];
-    const res = [
-      content[0] === null ? null : new Date(content[0]),
-      content[1] === null ? null : new Date(content[1]),
-    ];
-    if ((res[0] && isNaN(res[0].getTime())) || (res[1] && isNaN(res[1].getTime())))
-      throw new Error('Invalid date');
-    return res;
-  }
-
-  async function clearURLFilters() {
+  const clearURLFilters = async () => {
     if (!route?.query) return;
     const query = { ...route.query };
     let hasChanged = false;
@@ -841,23 +1305,24 @@
       hasChanged = true;
     }
     if (hasChanged && router) await router.replace({ query }).catch(() => {});
-  }
+  };
 
-  async function setFiltersInUrl() {
+  const setFiltersInUrl = async () => {
     if (!route?.query) return;
     const query = { ...route.query };
     let hasChanged = false;
     for (const key of Object.keys(filter.value)) {
-      if (filter.value[key] !== null) {
+      const value = filter.value[key];
+      if (value !== null) {
         hasChanged = true;
-        if (filterConfig.value[key].type === 'daterange') {
+        if (filterConfig.value[key]?.type === 'daterange' && Array.isArray(value)) {
           const dates = [
-            filter.value[key][0]?.toISOString().substring(0, 10),
-            filter.value[key][1]?.toISOString().substring(0, 10),
+            (value[0] as Date | null)?.toISOString().substring(0, 10),
+            (value[1] as Date | null)?.toISOString().substring(0, 10),
           ];
           query[getFilterUrlKey(key)] = JSON.stringify(dates);
         } else {
-          query[getFilterUrlKey(key)] = JSON.stringify(filter.value[key]);
+          query[getFilterUrlKey(key)] = JSON.stringify(value);
         }
       }
     }
@@ -870,87 +1335,91 @@
       hasChanged = true;
     }
     if (hasChanged && router) await router.replace({ query }).catch(() => {});
-  }
+  };
 
-  function generateFilterConfig() {
-    const res = { ...props.extraFilterConfig };
-    const slots = useSlots();
-    if (slots.default) {
-      const filterableColumns = slots.default().filter((c) => {
-        const propsData = c.props;
-        return propsData?.filterable !== false && propsData?.columnKey && propsData?.filterType;
-      });
-      for (const column of filterableColumns) {
-        const propsData = column.props!;
-        res[propsData.columnKey] = {
-          type: propsData.filterType,
-          property: propsData.filterProperty,
-          label: propsData.filterLabel || dsT(propsData.columnKey),
+  const generateFilterConfig = (): Record<string, FilterConfig & Record<string, unknown>> => {
+    const res: Record<string, FilterConfig & Record<string, unknown>> = {
+      ...(props.extraFilterConfig as Record<string, FilterConfig & Record<string, unknown>>),
+    };
+    for (const col of columns.value) {
+      const meta = col.filterMeta;
+      if (meta && meta.filterable !== false && col.columnKey && meta.filterType) {
+        const entry: FilterConfig & Record<string, unknown> = {
+          type: meta.filterType,
+          property: meta.filterProperty ?? col.columnKey,
+          label: meta.filterLabel || dsT(col.columnKey),
         };
-        if (propsData.filterFunction) res[propsData.columnKey].function = propsData.filterFunction;
-        if (propsData.filterConfig) Object.assign(res[propsData.columnKey], propsData.filterConfig);
+        if (meta.filterFunction) {
+          entry.function = meta.filterFunction as FilterConfig['function'];
+        }
+        if (meta.filterConfig) Object.assign(entry, meta.filterConfig);
+        res[col.columnKey] = entry;
       }
     }
     return res;
-  }
+  };
 
-  function generateEditableColumnList() {
-    const defaultSlot = slots.default ? slots.default() : [];
-    if (props.hasConfigurableColumns && props.showTableHeader && defaultSlot.length > 0) {
-      const columns = defaultSlot
-        .filter((c) => c.props && (c.props['column-key'] || c.props.columnKey))
-        .map((c) => initializeEditableColumn(c));
-      return columns;
+  const initializeEditableColumns = () => {
+    if (!props.hasConfigurableColumns || !props.showTableHeader) {
+      editableColumns.value = [];
+      return;
     }
-    return [];
-  }
+    editableColumns.value = columns.value
+      .filter((col) => Boolean(col.columnKey))
+      .map((col) => {
+        const key = col.columnKey;
+        defaultVisibility.value[key] = col.columnDefaultVisibility || LIST_COLUMN_VISIBILITY.VISIBLE;
+        if (props.listKey) {
+          const fullKey = `${props.listKey}@${key}`;
+          columnVisibility.value[fullKey] = hasSavedVisibility(fullKey)
+            ? isColumnVisible(fullKey)
+            : defaultVisibility.value[key] !== LIST_COLUMN_VISIBILITY.INVISIBLE;
+        }
+        return { key, label: col.label || key };
+      });
+  };
 
-  function initializeEditableColumn(columnComponent: any) {
-    const key = columnComponent.props['column-key'] || columnComponent.props.columnKey;
-    defaultVisibility.value[key] =
-      columnComponent.props['column-default-visibility'] || LIST_COLUMN_VISIBILITY.VISIBLE;
-    if (props.listKey) {
-      const fullKey = `${props.listKey}@${key}`;
-      columnVisibility.value[fullKey] = hasSavedVisibility(fullKey)
-        ? isColumnVisible(fullKey)
-        : defaultVisibility.value[key] !== LIST_COLUMN_VISIBILITY.INVISIBLE;
+  watch(
+    columns,
+    () => {
+      initializeEditableColumns();
+      filterConfig.value = generateFilterConfig();
+    },
+    { deep: true }
+  );
+
+  onMounted(() => {
+    initializeEditableColumns();
+    filterConfig.value = generateFilterConfig();
+    filter.value = parseFiltersFromUrl();
+    searchBarInput.value = parseSearchInputFromUrl();
+    emit('filter-change', filter.value);
+    const initialSort = currentSort.value || savedDefaultSort.value;
+    if (initialSort && initialSort.prop && initialSort.order) {
+      updateTableSort({ prop: initialSort.prop, order: initialSort.order });
     }
-    return { key, label: columnComponent.props.label || key };
-  }
+    setTimeout(() => {
+      isMounted.value = true;
+      setDefaultPage(parsePageFromUrl() || 1);
+      onChange();
+    }, 50);
+  });
 
-  function parseTableColumns() {
-    if (!props.backendSortable || !slots.default) return;
-    slots.default?.().forEach((c: any) => {
-      if (c.type.name === 'u-list-column' && c.props?.sortable !== false) {
-        (c.ref as any)?.setCustomSort?.(true);
-      }
-    });
-  }
+  onBeforeUnmount(() => {
+    if (scrollingTimeout.value) {
+      clearTimeout(scrollingTimeout.value);
+    }
+  });
+
+  defineExpose({
+    clearSelection,
+    toggleRowSelection,
+    toggleAllSelection,
+    sort,
+  });
 </script>
 
 <style lang="scss">
-  .el-table__empty-text {
-    line-height: normal;
-    p {
-      margin: 15px 0 5px 0;
-      color: var(--color-neutral-500);
-    }
-    img.empty_image {
-      height: clamp(120px, 14vh, 200px);
-    }
-    .clear-filters-btn {
-      border: 0;
-      background: transparent;
-      padding: 0;
-      color: inherit;
-      font: inherit;
-    }
-  }
-
-  .u-list-wrapper .u-list-container .u-list.el-table--enable-row-hover.-cursor-pointer .el-table__body tr {
-    cursor: pointer;
-  }
-
   .u-list-wrapper {
     display: flex;
     position: relative;
@@ -958,13 +1427,6 @@
     height: 100%;
     overflow: hidden;
 
-    &.-show-table-header .el-loading-mask {
-      top: 53px; // Fixed height to show header during loading
-    }
-
-    .el-loading-mask {
-      background-color: var(--color-background-white);
-    }
     .filter-fade-enter-active {
       transition: all 0.33s ease-in-out 0s;
     }
@@ -978,6 +1440,7 @@
       transform: scaleY(1);
       max-height: 250px;
     }
+
     .filter-fade-enter,
     .filter-fade-leave-to {
       transform: scaleY(0);
@@ -991,9 +1454,11 @@
       right: 20px;
       text-align: right;
       white-space: nowrap;
+
       & > :first-child {
         margin-left: 10px;
       }
+
       & > :last-child {
         margin-right: 10px;
       }
@@ -1002,16 +1467,14 @@
     .header-wrapper {
       position: relative;
       transition: margin-bottom 0.25s ease-in-out 0.1s;
+
       &.-filter-active {
         transition: margin-bottom 0.18s ease-in-out 0.1s;
         margin-bottom: -75px;
       }
-      &.-show-header-right {
-        .header {
-          .search-bar {
-            max-width: 360px;
-          }
-        }
+
+      &.-show-header-right .header .search-bar {
+        max-width: 360px;
       }
 
       .header {
@@ -1021,17 +1484,21 @@
         padding: 20px;
         width: 100%;
         gap: 12px;
+
         .header-right {
           display: flex;
           align-items: center;
           gap: 12px;
+
           .numbers-size {
             margin: 0;
+
             p {
               margin: 0;
             }
           }
         }
+
         .header-left {
           display: flex;
           flex-grow: 1;
@@ -1058,23 +1525,23 @@
             }
           }
 
-          &.u-button {
-            min-width: 135px;
-            white-space: nowrap;
-          }
-
           .search-bar {
             flex: 1;
+
             .main-input {
               padding-left: 0;
             }
+
             .filter-icon {
               display: flex;
               align-items: center;
               z-index: 2;
+              border: 0;
               border-radius: 0 3px 3px 0;
               background: var(--color-neutral-600);
               height: 100%;
+              cursor: pointer;
+
               p {
                 margin: 0;
                 padding: 4px;
@@ -1085,6 +1552,7 @@
           }
         }
       }
+
       .u-filter {
         position: relative;
         top: -77px;
@@ -1096,7 +1564,9 @@
     .u-list-container {
       position: relative;
       flex-grow: 1;
-      overflow-y: hidden;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
 
       .column-settings-button-wrapper {
         position: absolute;
@@ -1107,198 +1577,248 @@
         padding-right: 30px;
       }
 
-      .u-list {
-        display: flex;
-        flex-direction: column;
+      .u-list__body-wrapper {
+        flex: 1;
+        overflow: auto;
+      }
+
+      .u-list__table {
+        width: 100%;
+        border-collapse: collapse;
         background: inherit;
-        height: 100%;
 
-        .cell {
-          word-break: break-word;
-          color: var(--color-neutral-800);
-          font-size: var(--paragraph-03);
-          span,
-          div,
-          strong,
-          a {
-            font-size: var(--paragraph-03);
-          }
-          &:has(.el-table__expand-icon) {
-            overflow: initial;
-          }
-          .el-table__indent {
-            display: block;
-          }
-          .el-table__placeholder {
-            display: inline;
+        &.-bordered {
+          th,
+          td {
+            border: 1px solid var(--color-neutral-300);
           }
         }
 
-        .ascending {
-          .caret-wrapper {
-            right: 0;
-            border: 1px solid var(--color-primary-500);
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            .sort-caret {
-              border: solid 5px transparent;
-            }
-            .descending {
-              display: none;
-            }
-            .ascending {
-              top: 0;
-              left: 3px;
-              border-bottom-color: var(--color-primary-500);
-            }
-          }
+        &.-cursor-pointer .u-list__body .u-list-row {
+          cursor: pointer;
+        }
+      }
+
+      .u-list__th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        min-height: 57px;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--color-neutral-300);
+        background: var(--color-neutral-100);
+        color: var(--color-neutral-800);
+        font-weight: 600;
+
+        &.align-left .cell {
+          justify-content: flex-start;
+          text-align: left;
         }
 
-        .descending {
-          .caret-wrapper {
-            right: 0;
-            border: 1px solid var(--color-primary-500);
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            .sort-caret {
-              border: solid 5px transparent;
-            }
-            .ascending {
-              display: none;
-            }
-            .descending {
-              bottom: 0;
-              left: 3px;
-              border-top-color: var(--color-primary-500);
-            }
-          }
+        &.align-right .cell {
+          justify-content: flex-end;
+          text-align: right;
         }
 
-        .caret-wrapper {
-          right: 3px;
-          flex-shrink: 0;
-          margin-left: 6px;
+        &.align-center .cell {
+          justify-content: center;
+          text-align: center;
+        }
+
+        &:first-child .cell {
+          padding-left: 20px;
+        }
+      }
+
+      .u-list__sort-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: var(--ds-focus-ring);
+          outline-offset: 2px;
+        }
+
+        &.ascending .caret-wrapper {
+          border: 1px solid var(--color-primary-500);
+          border-radius: 50%;
           width: 18px;
-          height: 40px;
-        }
+          height: 18px;
 
-        .sort-caret {
-          pointer-events: none;
-
-          &.ascending {
-            top: 10px;
-            border-bottom-color: var(--color-neutral-300);
+          .sort-caret.descending {
+            display: none;
           }
 
-          &.descending {
-            bottom: 8px;
-            border-top-color: var(--color-neutral-300);
+          .sort-caret.ascending {
+            top: 2px;
+            left: 3px;
+            border-bottom-color: var(--color-primary-500);
           }
         }
 
-        &.el-table--enable-row-hover {
-          .el-table__header-wrapper {
-            .el-table__header {
-              min-height: 57px;
-            }
-            .el-checkbox__inner {
-              border-color: var(--color-neutral-500);
-            }
-            .cell {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              padding: 0;
-              color: var(--color-neutral-800);
-            }
+        &.descending .caret-wrapper {
+          border: 1px solid var(--color-primary-500);
+          border-radius: 50%;
+          width: 18px;
+          height: 18px;
+
+          .sort-caret.ascending {
+            display: none;
           }
 
-          .el-table__body {
-            tr {
-              td {
-                transition: none;
-                height: 48px;
-              }
-            }
+          .sort-caret.descending {
+            bottom: 2px;
+            left: 3px;
+            border-top-color: var(--color-primary-500);
           }
-          .el-table__body-wrapper {
-            flex: 1;
-            overflow-y: auto;
+        }
+      }
+
+      .caret-wrapper {
+        position: relative;
+        flex-shrink: 0;
+        width: 18px;
+        height: 24px;
+      }
+
+      .sort-caret {
+        position: absolute;
+        left: 4px;
+        border: solid 5px transparent;
+        pointer-events: none;
+
+        &.ascending {
+          top: 2px;
+          border-bottom-color: var(--color-neutral-300);
+        }
+
+        &.descending {
+          bottom: 2px;
+          border-top-color: var(--color-neutral-300);
+        }
+      }
+
+      .u-list__td {
+        height: 48px;
+        padding: 8px;
+        border-bottom: 1px solid var(--color-neutral-300);
+        background: var(--color-white);
+        color: var(--color-neutral-800);
+        font-size: var(--paragraph-03);
+
+        &.align-left {
+          text-align: left;
+        }
+
+        &.align-right {
+          text-align: right;
+        }
+
+        &.align-center {
+          text-align: center;
+        }
+
+        &:first-child .cell {
+          padding-left: 20px;
+        }
+      }
+
+      .u-list__body .u-list-row {
+        &:hover > td,
+        &.color-hover > td {
+          background-color: var(--color-neutral-100);
+        }
+
+        &.u-list-row--level-1:not(.color-hover) > td {
+          background-color: var(--color-neutral-100);
+        }
+      }
+
+      .u-list__checkbox {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--color-primary-button-bg, var(--color-blue-700));
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: var(--ds-focus-ring);
+          outline-offset: var(--ds-focus-offset);
+        }
+      }
+
+      .u-list__expand-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--color-neutral-700);
+        cursor: pointer;
+
+        svg {
+          transition: transform 0.2s ease;
+
+          &.-expanded {
+            transform: rotate(90deg);
           }
         }
 
-        &.el-table {
-          &::before {
-            background-color: var(--color-white);
-          }
+        &:focus-visible {
+          outline: var(--ds-focus-ring);
+          outline-offset: 1px;
+        }
+      }
 
-          tr {
-            background: transparent;
-          }
+      .cell {
+        display: flex;
+        align-items: center;
+        word-break: break-word;
+        color: var(--color-neutral-800);
+        font-size: var(--paragraph-03);
 
-          th {
-            border-bottom: 1px solid var(--color-neutral-300);
-            background: var(--color-neutral-100);
-          }
+        span,
+        div,
+        strong,
+        a {
+          font-size: var(--paragraph-03);
+        }
+      }
 
-          .el-table__body {
-            overflow: hidden;
-            td {
-              border-bottom: 1px solid var(--color-neutral-300);
-              background: var(--color-white);
-              &.el-table__expanded-cell {
-                background: var(--color-neutral-100);
-                &:hover {
-                  background: var(--color-neutral-100) !important;
-                }
-              }
+      .u-list__empty-cell {
+        padding: 40px 16px;
+        text-align: center;
+      }
 
-              .el-table__expand-icon {
-                & > i {
-                  font-size: var(--paragraph-01);
-                  font-weight: bold;
-                }
-              }
-            }
+      .u-list__empty-text {
+        line-height: normal;
 
-            tr {
-              &:hover {
-                & > td {
-                  background-color: var(--color-neutral-100);
-                }
-              }
-              &.color-hover {
-                & > td {
-                  background-color: var(--color-neutral-100);
-                }
-              }
-            }
-            .el-table__row--level-1:not(.color-hover) {
-              background-color: var(--color-neutral-100);
-              td {
-                background-color: var(--color-neutral-100);
-              }
-            }
-          }
+        p {
+          margin: 15px 0 5px;
+          color: var(--color-neutral-500);
         }
 
-        .el-checkbox {
-          margin: 0;
+        img.empty_image {
+          height: clamp(120px, 14vh, 200px);
         }
-        th {
-          .el-checkbox {
-            margin-left: 3px;
-          }
-        }
-        th,
-        td {
-          &:first-child {
-            .cell {
-              padding-left: 20px;
-            }
-          }
+
+        .clear-filters-btn {
+          border: 0;
+          background: transparent;
+          padding: 0;
+          color: inherit;
+          font: inherit;
+          cursor: pointer;
         }
       }
     }

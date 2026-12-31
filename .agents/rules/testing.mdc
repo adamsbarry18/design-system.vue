@@ -1,0 +1,17 @@
+---
+description: Rules for Vitest component tests and axe-core accessibility checks
+alwaysApply: false
+---
+
+# Testing & Accessibility Rules
+
+- **Always use `runAxe`**: in component specs under `src/modules/ui/**/__tests__/`, import `import { runAxe as axe } from '@/test/runAxe';` — never call raw `axe(wrapper.element)` from `vitest-axe` (triggers false-positive `region` landmark violations on standalone components).
+- **Teleported components**: for dialogs, drawers, popovers, or tooltips using `<teleport to="body">`, assert and run `runAxe` against the teleported element (e.g. `wrapper.get('.u-drawer-root').element` or `document.body.querySelector(...)`).
+- **Matchers already registered**: `vitest.setup.ts` registers `toHaveNoViolations`, stubs `window.matchMedia`, and mocks `HTMLCanvasElement.prototype.getContext`. Do not re-register them per spec.
+- **Minimum coverage per new component**:
+  - renders semantic HTML and default content/slots,
+  - emits expected events / `v-model` updates,
+  - respects `disabled` / error states,
+  - supports keyboard interaction (`Enter`, `Space`, `Escape`, arrow keys where applicable),
+  - passes `runAxe` with zero violations.
+- **Test location**: place specs in `src/modules/ui/<category>/__tests__/U<Name>.spec.ts` (or beside composables/utils in `__tests__/`).

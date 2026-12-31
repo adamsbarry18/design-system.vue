@@ -1,0 +1,17 @@
+---
+description: Where design-system.vue documentation lives and what it may contain
+alwaysApply: false
+---
+
+# Documentation
+
+Follow [`AGENTS.md`](../../AGENTS.md) and these placement rules:
+
+- Root overview, install, subpath exports, scripts: `README.md`
+- Component catalog, theming, security/a11y rules: `src/modules/ui/README.md`
+- Release & npm publishing checklist: `docs/RELEASE.md`
+- User-facing changes: `CHANGELOG.md`
+- Workflow docs: `.github/workflows/README.md`
+
+Docs describe the **current state**. Phase IDs, working notes, and migration diaries belong only in `.agents/phased-plans/`.
+Cursor applies `.cursor/rules/documentation.mdc` when docs or READMEs are open.

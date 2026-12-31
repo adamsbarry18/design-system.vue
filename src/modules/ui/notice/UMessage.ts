@@ -1,8 +1,10 @@
-import { ElMessage, MessageOptions } from 'element-plus';
+import { showMessage, type DsMessageHandle, type DsMessageOptions } from '@/lib/feedback';
 import { getCssVariable } from '@/libs/utils/Style';
 
-export default function uMessage(optionsParam: MessageOptions = {}) {
-  const options: MessageOptions = { ...optionsParam };
+export type { DsMessageHandle, DsMessageOptions };
+
+export default function uMessage(optionsParam: DsMessageOptions = {}): DsMessageHandle {
+  const options: DsMessageOptions = { ...optionsParam };
 
   options.customClass = options.customClass ? `${options.customClass} u-message` : 'u-message';
   if (options.type) {
@@ -13,7 +15,7 @@ export default function uMessage(optionsParam: MessageOptions = {}) {
   const topOffset = Number.isNaN(rawTopOffset) ? 0 : rawTopOffset;
   options.offset = (options.offset ?? 20) + topOffset;
 
-  const defaults: MessageOptions = { duration: 5000, showClose: true };
+  const defaults: DsMessageOptions = { duration: 5000, showClose: true };
 
-  return ElMessage({ ...defaults, ...options });
+  return showMessage({ ...defaults, ...options });
 }

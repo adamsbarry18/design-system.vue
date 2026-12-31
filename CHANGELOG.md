@@ -38,3 +38,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - Fixed crash when `action.filterFunc` is undefined in `UListSelectionActions.vue`.
 - Fixed `UListColumn.vue` passing a Vue `Ref` instead of locale string to `localeCompare`.
 - Fixed `u-message.scss` setting `color: var(--color-white)` on a white surface.
+
+### Removed
+
+- Removed `element-plus` completely (0 imports across `src/` and stories, enforced by `npm run check:ep-imports --max 0`). Replaced with native accessible HTML/CSS/SCSS/TS components and lightweight internal helpers (`src/lib/floating.ts`, `src/lib/feedback.ts`).
+- Removed `tinycolor2` and `@types/tinycolor2` (replaced with pure TypeScript color helpers in `src/libs/utils/Color.ts`).
+- Removed dead `ElLoading` registration from `src/plugins/global.ts`.
+- Removed `sortablejs` and `@types/sortablejs` (replaced in `USortableList` with native HTML5 Drag & Drop and accessible keyboard reordering).

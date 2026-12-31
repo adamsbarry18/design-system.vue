@@ -18,6 +18,7 @@ Modular, accessible, tree-shakeable **Vue 3** design system and UI component lib
 - **Tree-shakeable icons**: Pass icon components directly (`:icon="IconEdit"`) or opt in to string lookup via `registerIcons()`.
 - **Framework-friendly CSS**: Wrapped in `@layer ds.tokens, ds.base, ds.components;` with zero global typography hijacking and optional bundled fonts.
 - **WCAG 2.2 AA & Dark Mode**: Verified light/dark token contrast (`>= 4.5:1` text / `>= 3.0:1` UI & focus rings), `:focus-visible`, `prefers-reduced-motion`, semantic buttons/ARIA, and automated `axe-core` tests.
+- **Zero UI framework dependency**: Core components require **only `vue`** — no Element Plus, no `tinycolor2`, and native HTML/CSS/SCSS/TS primitives (`floating.ts`, `feedback.ts`, native `<table>`, calendar grid, comboboxes, cascaders).
 - **Decoupled i18n & routing**: Works **with or without** `vue-i18n` and `vue-router`. Ships EN/FR defaults with override hooks (`$t`, `$te`, `$d`, `$n`).
 - **Security first**: Zero `v-html` inside components (enforced by ESLint), defensive `StorageService`, CodeQL + `npm audit` CI checks, and npm Trusted Publishing (OIDC) with provenance.
 
@@ -26,7 +27,7 @@ Modular, accessible, tree-shakeable **Vue 3** design system and UI component lib
 ### 1. Install
 
 ```bash
-npm install design-system.vue vue element-plus
+npm install design-system.vue vue
 ```
 
 Optional peer dependencies (only install what you use):
@@ -40,7 +41,6 @@ Optional peer dependencies (only install what you use):
 ```ts
 // main.ts
 import { createApp } from 'vue';
-import 'element-plus/dist/index.css';
 import 'design-system.vue/theme.css';
 import { createDesignSystem } from 'design-system.vue';
 import App from './App.vue';
@@ -137,6 +137,7 @@ npm run dev
 | `npm run build:lib`                     | Build ESM library, `.d.ts` declarations, and `dist/theme.css` |
 | `npm run tokens:build`                  | Compile W3C DTCG tokens with Style Dictionary v5              |
 | `npm run validate:contrast`             | Check WCAG 2.2 AA contrast ratios (light & dark)              |
+| `npm run check:ep-imports`              | Ensure zero `element-plus` imports remain (`--max 0`)         |
 | `npm run validate:publint`              | Validate `package.json` exports and package layout            |
 | `npm run validate:types`                | Validate TypeScript module resolution (`attw`)                |
 | `npm run validate:size`                 | Check bundle size budgets (`size-limit`)                      |

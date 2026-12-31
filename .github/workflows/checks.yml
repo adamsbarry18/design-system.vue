@@ -27,6 +27,9 @@ jobs:
       - name: Validate design token contrast
         run: npm run validate:contrast
 
+      - name: Track Element Plus imports
+        run: npm run check:ep-imports
+
       - name: Check formatting
         run: npm run format:check
 

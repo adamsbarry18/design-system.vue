@@ -9,14 +9,11 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 const externalDeps = [
   'vue',
-  'element-plus',
   'echarts',
   'vue-echarts',
   'vue-i18n',
   'vue-router',
   'dayjs',
-  'sortablejs',
-  'tinycolor2',
   '@codemirror/autocomplete',
   '@codemirror/commands',
   '@codemirror/lang-css',

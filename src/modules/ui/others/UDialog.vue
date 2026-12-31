@@ -1,97 +1,92 @@
 <template>
-  <el-dialog
-    ref="elDialog"
-    v-model="isVisible"
-    :close-on-click-modal="false"
-    :close-on-press-escape="false"
-    :show-close="closable"
-    :custom-class="customClass"
-    :class="{
-      '-closable': closable,
-      '-has-left-panel': !!$slots['left-panel'],
-      '-with-outside-icon': closable && closeIconOutside,
-    }"
-    class="u-dialog"
-    :width="width"
-    :height="height"
-    :max-width="maxWidth"
-    :max-height="maxHeight"
-    :modal-append-to-body="true"
-    @opened="onOpened"
-    @closed="onClose"
-    @close="closeDialog"
-    @mousedown="onDialogClick"
-  >
-    <div
-      v-if="$slots['left-panel']"
-      class="u-dialog-left-panel"
-      :style="{
-        height: height,
-        'max-height': maxHeight,
-      }"
-    >
-      <slot name="left-panel" />
-    </div>
-    <div
-      class="u-dialog-body"
-      :style="{
-        width: width,
-        height: height,
-        'max-width': maxWidth,
-        'max-height': maxHeight,
-      }"
-    >
-      <button
-        v-if="closable && !closeIconOutside"
-        type="button"
-        class="u-dialog-close u-dialog-icon-btn -button-like"
-        :aria-label="$t('commons.form.cancel')"
-        @click.stop="closeDialog"
+  <teleport to="body">
+    <div v-if="isVisible" class="u-dialog-backdrop" @mousedown="onBackdropMouseDown" @keydown.esc="onEscape">
+      <div
+        ref="dialogRef"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="ariaLabel"
+        tabindex="-1"
+        :class="[
+          'u-dialog',
+          customClass,
+          {
+            '-closable': closable,
+            '-has-left-panel': !!$slots['left-panel'],
+            '-with-outside-icon': closable && closeIconOutside,
+          },
+        ]"
       >
-        <icon-base icon="icon-cross" size="24" color="var(--color-neutral-700)" />
-      </button>
-      <button
-        v-if="hasBackButton"
-        type="button"
-        class="u-dialog-back u-dialog-icon-btn -button-like"
-        :title="$t('commons.form.back')"
-        :aria-label="$t('commons.form.back')"
-        @click.stop="onBack"
-      >
-        <icon-base icon="icon-arrow-back" size="24" color="var(--color-neutral-700)" />
-      </button>
-      <u-help-button v-if="$slots.help" class="u-dialog-help">
-        <slot name="help" />
-      </u-help-button>
-      <div v-if="$slots.title" class="u-dialog-header">
-        <slot name="title" class="u-dialog-title" />
-      </div>
-      <div class="u-dialog-content">
-        <slot />
-      </div>
-      <div v-if="$slots.footer" class="u-dialog-footer">
-        <slot name="footer" />
+        <div
+          v-if="$slots['left-panel']"
+          class="u-dialog-left-panel"
+          :style="{
+            height: height,
+            'max-height': maxHeight,
+          }"
+        >
+          <slot name="left-panel" />
+        </div>
+        <div
+          class="u-dialog-body"
+          :style="{
+            width: width,
+            height: height,
+            'max-width': maxWidth,
+            'max-height': maxHeight,
+          }"
+        >
+          <button
+            v-if="closable && !closeIconOutside"
+            type="button"
+            class="u-dialog-close u-dialog-icon-btn -button-like"
+            :aria-label="$t('commons.form.cancel')"
+            @click.stop="closeDialog"
+          >
+            <icon-base icon="icon-cross" size="24" color="var(--color-neutral-700)" />
+          </button>
+          <button
+            v-if="hasBackButton"
+            type="button"
+            class="u-dialog-back u-dialog-icon-btn -button-like"
+            :title="$t('commons.form.back')"
+            :aria-label="$t('commons.form.back')"
+            @click.stop="onBack"
+          >
+            <icon-base icon="icon-arrow-back" size="24" color="var(--color-neutral-700)" />
+          </button>
+          <u-help-button v-if="$slots.help" class="u-dialog-help">
+            <slot name="help" />
+          </u-help-button>
+          <div v-if="$slots.title" class="u-dialog-header">
+            <slot name="title" class="u-dialog-title" />
+          </div>
+          <div class="u-dialog-content">
+            <slot />
+          </div>
+          <div v-if="$slots.footer" class="u-dialog-footer">
+            <slot name="footer" />
+          </div>
+        </div>
+        <button
+          v-if="closable && closeIconOutside"
+          type="button"
+          class="u-dialog-close-outside u-dialog-icon-btn"
+          :aria-label="$t('commons.form.cancel')"
+          @click="closeDialog"
+        >
+          <icon-base color="var(--color-neutral-700)" icon="icon-cross" size="24" />
+        </button>
       </div>
     </div>
-    <button
-      v-if="closable && closeIconOutside"
-      type="button"
-      class="u-dialog-close-outside u-dialog-icon-btn"
-      :aria-label="$t('commons.form.cancel')"
-      @click="closeDialog"
-    >
-      <icon-base color="var(--color-neutral-700)" icon="icon-cross" size="24" />
-    </button>
-  </el-dialog>
+  </teleport>
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, watch, type PropType } from 'vue';
-  import { ElDialog } from 'element-plus';
+  import { ref, computed, watch, nextTick, onBeforeUnmount, type PropType } from 'vue';
   import IconBase from '../icons/IconBase.vue';
   import UHelpButton from './UHelpButton.vue';
 
-  // Define props with type annotations
   const props = defineProps({
     visible: {
       type: Boolean,
@@ -134,18 +129,39 @@
     maxWidth: {
       type: String,
     },
+    ariaLabel: {
+      type: String,
+      default: 'Dialog',
+    },
   });
 
   const emit = defineEmits(['update:visible', 'opened', 'close', 'back']);
 
   const isVisible = ref(props.visible);
+  const dialogRef = ref<HTMLElement | null>(null);
+  let previousFocus: HTMLElement | null = null;
 
   watch(
     () => props.visible,
-    (newValue) => {
+    async (newValue) => {
       isVisible.value = newValue;
+      if (newValue) {
+        previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        await nextTick();
+        dialogRef.value?.focus();
+        emit('opened');
+      } else {
+        emit('close');
+        previousFocus?.focus();
+        previousFocus = null;
+      }
     }
   );
+
+  onBeforeUnmount(() => {
+    previousFocus?.focus();
+    previousFocus = null;
+  });
 
   const customClass = computed(() => props.customClass);
 
@@ -155,15 +171,6 @@
     } else {
       isVisible.value = false;
       emit('update:visible', false);
-    }
-  };
-
-  const onOpened = () => {
-    emit('opened');
-  };
-
-  const onClose = () => {
-    if (isVisible.value) {
       emit('close');
     }
   };
@@ -172,55 +179,51 @@
     emit('back');
   };
 
-  const onDialogClick = (event: MouseEvent) => {
-    if (props.closable && props.closeOnClickOutside) {
-      if (event.target instanceof Element && event.target.classList.contains('el-dialog__wrapper')) {
-        closeDialog();
-      }
+  const onBackdropMouseDown = (event: MouseEvent) => {
+    if (props.closable && props.closeOnClickOutside && event.target === event.currentTarget) {
+      closeDialog();
+    }
+  };
+
+  const onEscape = () => {
+    if (props.closable) {
+      closeDialog();
     }
   };
 </script>
+
 <style lang="scss">
-  .u-dialog {
-    align-items: center;
+  .u-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
     display: flex;
+    align-items: center;
     justify-content: center;
-    border-radius: 7px;
-    box-shadow: 1px 1px 5px 0 rgba(0, 0, 0, 0.3);
-    background-color: var(--color-white);
-    text-align: center;
-    color: var(--color-white);
+    background-color: rgba(0, 0, 0, 0.45);
+    padding: 16px;
+  }
+
+  .u-dialog {
     position: relative;
-
-    .el-dialog__header {
-      display: none;
-    }
-
-    .el-dialog__body {
-      display: flex;
-      padding: 0;
-      width: 100%;
-      word-break: normal;
-      color: var(--color-neutral-800);
-      font-size: var(--paragraph-01);
-    }
-
-    .el-dialog__footer {
-      display: none;
-    }
-
-    .el-dialog__close {
-      display: none;
-    }
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    border-radius: 7px;
+    box-shadow: var(--box-shadow-xl);
+    background-color: var(--color-background-white, #ffffff);
+    color: var(--color-text-primary, var(--color-neutral-800));
+    text-align: center;
+    outline: none;
 
     &.-with-outside-icon {
       padding-top: calc(40px / 2);
     }
 
     &.-has-left-panel {
-      .el-dialog {
-        background-color: var(--color-background-light);
-      }
+      background-color: var(--color-background-light);
     }
 
     .u-dialog-body {
@@ -228,12 +231,17 @@
       position: relative;
       flex-direction: column;
       flex-grow: 1;
+      max-width: 100%;
+      word-break: normal;
+      color: var(--color-text-primary, var(--color-neutral-800));
+      font-size: var(--paragraph-01);
 
       .u-dialog-header {
         border-radius: 5px 5px 0 0;
         background-color: var(--color-background-light);
         padding: 20px 0;
       }
+
       .u-dialog-content {
         flex-grow: 1;
         padding: 20px;
@@ -255,11 +263,13 @@
         min-width: 24px;
         min-height: 24px;
         border-radius: 4px;
+
         &:focus-visible {
           outline: var(--ds-focus-ring);
           outline-offset: var(--ds-focus-offset);
         }
       }
+
       .u-dialog-close {
         position: absolute;
         top: 17px;
@@ -267,12 +277,14 @@
         user-select: none;
         z-index: 100;
       }
+
       .u-dialog-back {
         position: absolute;
         top: 17px;
         left: 16px;
         user-select: none;
       }
+
       .u-dialog-help {
         position: absolute;
         top: 11px;
@@ -304,6 +316,7 @@
       position: absolute;
       right: calc(-1 * 40px / 2);
       top: calc(-1 * 40px / 2);
+
       &:focus-visible {
         outline: var(--ds-focus-ring);
         outline-offset: var(--ds-focus-offset);

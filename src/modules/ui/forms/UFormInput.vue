@@ -131,7 +131,7 @@
     clearable: { type: Boolean, default: true },
     filterable: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
-    disabledDate: { type: Function as PropType<() => void> },
+    disabledDate: { type: Function as PropType<(date: Date) => boolean>, default: undefined },
     loading: { type: Boolean, default: false },
     validator: {
       type: Function as PropType<(value: any) => string | null>,

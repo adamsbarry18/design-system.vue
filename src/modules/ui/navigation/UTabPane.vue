@@ -1,31 +1,16 @@
 <template>
-  <el-tab-pane :name="index.toString()" :disabled="disabled" :closable="closable">
-    <template #label>
-      <span
-        :class="{
-          'custom-tabs-label': !!icon,
-          'tab-error': error,
-          'tab-disabled': disabled,
-        }"
-      >
-        <icon-base v-if="icon" class="tab-icon" size="24" :icon="icon" :color="iconColor" />
-        <span>{{ label }}</span>
-      </span>
-    </template>
+  <div v-show="isActive" :id="panelId" role="tabpanel" :aria-labelledby="tabId" class="u-tab-pane">
     <slot />
-  </el-tab-pane>
+  </div>
 </template>
 
 <script setup lang="ts">
-  import type { PropType } from 'vue';
-  import { ElTabPane } from 'element-plus';
-  import IconBase from '@/modules/ui/icons/IconBase.vue';
+  import { computed, inject, onBeforeUnmount, onMounted, watch, type Component, type PropType } from 'vue';
+  import { TABS_CONTEXT_KEY } from './UTabs.vue';
 
-  // Types
   type TabIndex = string | number;
 
-  // Props
-  defineProps({
+  const props = defineProps({
     index: {
       type: [String, Number] as PropType<TabIndex>,
       required: true,
@@ -39,7 +24,7 @@
       default: false,
     },
     icon: {
-      type: String,
+      type: [String, Object, Function] as PropType<string | Component | null>,
       default: null,
     },
     error: {
@@ -47,7 +32,6 @@
       default: false,
     },
     closable: {
-      // Add closable prop
       type: Boolean,
       default: false,
     },
@@ -56,21 +40,45 @@
       default: undefined,
     },
   });
+
+  const tabsContext = inject(TABS_CONTEXT_KEY, null);
+  const name = computed(() => String(props.index));
+  const isActive = computed(() => (tabsContext ? tabsContext.activeName.value === name.value : true));
+  const tabId = computed(() => (tabsContext ? `tab-${tabsContext.groupId}-${name.value}` : undefined));
+  const panelId = computed(() => (tabsContext ? `panel-${tabsContext.groupId}-${name.value}` : undefined));
+
+  const syncRegistration = () => {
+    tabsContext?.registerTab({
+      name: name.value,
+      label: props.label,
+      disabled: props.disabled,
+      icon: props.icon,
+      iconColor: props.iconColor,
+      error: props.error,
+      closable: props.closable,
+    });
+  };
+
+  onMounted(syncRegistration);
+  watch(
+    () => [
+      props.index,
+      props.label,
+      props.disabled,
+      props.icon,
+      props.iconColor,
+      props.error,
+      props.closable,
+    ],
+    syncRegistration
+  );
+  onBeforeUnmount(() => {
+    tabsContext?.unregisterTab(name.value);
+  });
 </script>
 
 <style scoped>
-  .custom-tabs-label .el-icon {
-    vertical-align: middle;
-  }
-  .custom-tabs-label span {
-    vertical-align: middle;
-    margin-left: 4px;
-  }
-  .tab-error {
-    color: var(--color-status-error);
-  }
-  .tab-disabled {
-    cursor: not-allowed;
-    opacity: 0.7;
+  .u-tab-pane {
+    color: var(--color-text-primary, var(--color-neutral-900));
   }
 </style>
