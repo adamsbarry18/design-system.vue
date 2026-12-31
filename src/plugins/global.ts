@@ -1,12 +1,8 @@
-import { App } from 'vue';
-import { ElLoading } from 'element-plus';
+import type { App } from 'vue';
 
-function registerDirectives(app: App) {
-  app.use(ElLoading);
-}
-
+// Reserved hook for future global directives (ElLoading removed in Phase A — 0 v-loading usages).
 export default {
-  install: (app: App) => {
-    registerDirectives(app);
+  install: (_app: App) => {
+    void _app;
   },
 };

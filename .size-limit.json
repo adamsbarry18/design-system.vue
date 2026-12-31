@@ -4,13 +4,13 @@
     "path": "dist/modules/ui/basic/UButton.vue.js",
     "limit": "5 kB",
     "import": "{ default as UButton }",
-    "ignore": ["vue", "element-plus"]
+    "ignore": ["vue"]
   },
   {
     "name": "Basic category entry",
     "path": "dist/modules/ui/basic/index.js",
     "limit": "12 kB",
-    "ignore": ["vue", "element-plus"]
+    "ignore": ["vue"]
   },
   {
     "name": "Theme stylesheet (without bundled fonts)",

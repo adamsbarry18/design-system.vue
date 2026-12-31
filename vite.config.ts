@@ -38,9 +38,6 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/vue/')) {
               return 'vue-vendor';
             }
-            if (id.includes('node_modules/element-plus')) {
-              return 'element-plus';
-            }
             if (id.includes('node_modules/echarts') || id.includes('node_modules/vue-echarts')) {
               return 'echarts';
             }

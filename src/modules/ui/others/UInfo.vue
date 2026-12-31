@@ -11,7 +11,7 @@
   import { ref, computed } from 'vue';
   import UTooltip from './UTooltip.vue';
   import IconBase from '../icons/IconBase.vue';
-  import type { Placement } from 'element-plus';
+  import type { Placement } from '@/lib/types';
 
   const props = defineProps({
     placement: {

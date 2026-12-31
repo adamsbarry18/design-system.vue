@@ -33,4 +33,4 @@ body:
       placeholder: |
         - Node.js version:
         - Browser / OS:
-        - Vue / Element Plus version:
+        - Vue version:
