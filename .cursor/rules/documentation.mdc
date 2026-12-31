@@ -1,0 +1,16 @@
+---
+description: Where design-system.vue docs go and what they may contain
+globs: docs/**/*.md,README.md,src/modules/ui/README.md,CHANGELOG.md
+alwaysApply: false
+---
+
+# Documentation
+
+Follow `AGENTS.md` and `.agents/rules/documentation.mdc`.
+
+Docs describe the current contract. Phase IDs, ticket names, and migration diaries stay in `.agents/phased-plans/` only.
+
+- Overview, install, subpath exports, scripts: `README.md`
+- UI component catalog & guidelines: `src/modules/ui/README.md`
+- Release & npm publishing checklist: `docs/RELEASE.md`
+- Release history: `CHANGELOG.md`

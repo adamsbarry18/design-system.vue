@@ -1,0 +1,18 @@
+---
+description: Rules for Vue 3 UI components, stories, and tests in design-system.vue
+alwaysApply: false
+---
+
+# UI Component Rules
+
+- **Zero UI framework dependency**: never import `element-plus`, `tinycolor2`, or `sortablejs`. Keep `vue` as the only required `peerDependency`.
+- **No `v-html`**: enforced by ESLint (`vue/no-v-html: 'error'`). Use named slots or `<i18n-t>`.
+- **No barrel imports**: inside `src/modules/ui/**`, never import `@/modules/ui`; use relative file imports so tree-shaking works.
+- **Strict TypeScript (ratchet)**: do not add `any` in new or modified files (existing warnings are being burned down incrementally). Avoid `no-useless-assignment`, avoid bare `PropType<unknown>` on `modelValue` (use an explicit union), and avoid `[key: string]: unknown` on exported option interfaces. Export `InjectionKey` constants and arrays referenced by `defineProps` validators from a companion `<script lang="ts">` block (never `<script setup>`).
+- **Fragment / `<teleport>` components**: set `defineOptions({ inheritAttrs: false })` and bind `v-bind="$attrs"` on the trigger element to avoid Vue extraneous-attribute warnings.
+- **i18n parity**: keep `src/locales/en.json` and `src/locales/fr.json` in sync for any new user-facing copy; read via `dsT` / `dsTe`.
+- **Decoupled helpers**: use `src/lib/i18n.ts` (`dsT`, `dsTe`, `getDsLocale`), `src/lib/id.ts` (`generateId`), `src/lib/logger.ts` (`dsLogger`), `src/lib/floating.ts` (`useFloating`), and `src/lib/feedback.ts`.
+- **Icons**: prefer direct icon component props (`:icon="IconEdit"`). Use inline SVG for internal UI chrome. Verify any string icon name exists in `src/modules/ui/icons/`.
+- **Styling & a11y**: use design tokens (dark-mode safe), `:focus-visible` with `--ds-focus-ring`, `prefers-reduced-motion`, semantic HTML (`<button type="button">`), proper ARIA attributes, and keyboard support.
+- **Tests**: cover new components with Vitest + `@vue/test-utils` and `import { runAxe as axe } from '@/test/runAxe'`.
+- **Formatting**: Prettier `printWidth: 110`, `singleQuote: true`, `trailingComma: 'es5'`, `vueIndentScriptAndStyle: true`.

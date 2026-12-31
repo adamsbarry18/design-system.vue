@@ -1,0 +1,14 @@
+---
+description: Rules for W3C DTCG design tokens, Sass @layer theming, and WCAG contrast gates
+alwaysApply: false
+---
+
+# Design Tokens & Styling Rules
+
+- **Source of truth**: edit only `tokens/primitives.tokens.json`, `tokens/semantic.light.tokens.json`, and `tokens/semantic.dark.tokens.json` (W3C DTCG 2025.10 format).
+- **Never hand-edit generated files**: `src/assets/style/themes/generated/tokens-{light,dark}.css` are compiled by Style Dictionary and ignored by Prettier.
+- **Light/dark parity**: every new semantic token must be added to both `semantic.light.tokens.json` and `semantic.dark.tokens.json`.
+- **Contrast verification**: add new foreground/background token pairs to `scripts/check-contrast.mjs` (`>= 4.5:1` text, `>= 3.0:1` UI/focus/placeholders).
+- **Sass `@layer` rule**: never place `@use` inside a `@layer` block; use `@use 'sass:meta';` at top level and `@include meta.load-css(...)` inside `@layer`.
+- **Legacy styles**: do not add new `.el-*` selectors or `--el-*` variables.
+- **Verification**: after token or theme changes, run `npm run tokens:build && npm run validate:contrast && npm run ci:verify-pkg`.

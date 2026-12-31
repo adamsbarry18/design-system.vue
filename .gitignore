@@ -120,4 +120,8 @@ Session.vim
 *.pfx
 *.secret
 
-*.secret
+# ========================================
+# AI AGENT SCRATCH PLANS
+# ========================================
+.agents/phased-plans/*
+!.agents/phased-plans/README.md
