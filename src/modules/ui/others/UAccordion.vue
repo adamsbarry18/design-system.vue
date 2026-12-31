@@ -1,12 +1,22 @@
 <template>
-  <el-collapse v-model="activePanel" accordion class="u-accordion" @change="onChange">
+  <div class="u-accordion">
     <slot />
-  </el-collapse>
+  </div>
 </template>
 
+<script lang="ts">
+  import type { InjectionKey, Ref } from 'vue';
+
+  export interface AccordionContext {
+    activePanel: Ref<string | undefined>;
+    togglePanel: (name: string) => void;
+  }
+
+  export const ACCORDION_CONTEXT_KEY: InjectionKey<AccordionContext> = Symbol('UAccordionContext');
+</script>
+
 <script lang="ts" setup>
-  import { ref, watch, onMounted, Ref } from 'vue';
-  import { ElCollapse } from 'element-plus';
+  import { provide, ref, watch } from 'vue';
 
   const props = defineProps({
     modelValue: {
@@ -14,12 +24,13 @@
       default: undefined,
     },
   });
+
   const emit = defineEmits<{
     (e: 'update:modelValue', value: string | undefined): void;
     (e: 'change', value: string | undefined): void;
   }>();
 
-  const activePanel: Ref<string | number | undefined> = ref(props.modelValue);
+  const activePanel = ref<string | undefined>(props.modelValue);
 
   watch(
     () => props.modelValue,
@@ -28,28 +39,17 @@
     }
   );
 
-  onMounted(() => {
-    if (props.modelValue !== undefined) {
-      activePanel.value = props.modelValue;
-    }
-  });
-
-  const onChange = (val: string | number | Array<string | number>) => {
-    let currentActive: string | number | undefined;
-    if (Array.isArray(val)) {
-      // In accordion mode, we expect a single value or empty if nothing is active.
-      // If it's an array, take the first item if it exists, otherwise undefined.
-      currentActive = val.length > 0 ? val[0] : undefined;
-    } else {
-      currentActive = val;
-    }
-    activePanel.value = currentActive;
-
-    // Emit value as string | undefined for UAccordion
-    const valueToEmit = typeof currentActive === 'string' ? currentActive : undefined;
-    emit('update:modelValue', valueToEmit);
-    emit('change', valueToEmit);
+  const togglePanel = (name: string) => {
+    const next = activePanel.value === name ? undefined : name;
+    activePanel.value = next;
+    emit('update:modelValue', next);
+    emit('change', next);
   };
+
+  provide(ACCORDION_CONTEXT_KEY, {
+    activePanel,
+    togglePanel,
+  });
 </script>
 
 <style lang="scss">

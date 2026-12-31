@@ -15,15 +15,10 @@ Key dependencies and their licenses (please refer to each package's `LICENSE` fi
 | Package                   | License          | Role                                        |
 | ------------------------- | ---------------- | ------------------------------------------- |
 | `vue`                     | MIT              | Core UI framework                           |
-| `element-plus`            | MIT              | Base UI primitives                          |
-| `@element-plus/icons-vue` | MIT              | Supplemental UI icon (`Menu`)               |
 | `vue-i18n`                | MIT              | Internationalization                        |
 | `vue-router`              | MIT              | Routing support for demo & navigation links |
 | `echarts` / `vue-echarts` | Apache-2.0 / MIT | Data visualization charts                   |
 | `dayjs`                   | MIT              | Date parsing & formatting                   |
-| `sortablejs`              | MIT              | Drag-and-drop list sorting                  |
-| `tinycolor2`              | MIT              | Color manipulation utilities                |
-| `uuid`                    | MIT              | Unique ID generation                        |
 | `@codemirror/*`           | MIT              | Code editor (`UCodeEditor`)                 |
 
 > Note: Keep this file updated whenever dependencies or bundled assets are added, removed, or replaced.

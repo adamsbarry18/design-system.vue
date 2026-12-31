@@ -1,17 +1,25 @@
 <template>
-  <div class="u-color-picker" :class="`-${colorBrightness}`">
-    <el-color-picker
-      v-model="selectedColor"
-      :disabled="disabled"
-      @change="(value: string | null) => handleChange(value!)"
+  <label class="u-color-picker" :class="[`-${colorBrightness}`, { '-disabled': disabled }]">
+    <span
+      class="u-color-picker__swatch"
+      :style="{ backgroundColor: selectedColor || 'transparent' }"
+      aria-hidden="true"
     />
-  </div>
+    <input
+      type="color"
+      class="u-color-picker__input"
+      :value="normalizedInputValue"
+      :disabled="disabled"
+      :aria-label="ariaLabel"
+      @input="onInput"
+      @change="onChange"
+    />
+  </label>
 </template>
 
 <script setup lang="ts">
-  import { ElColorPicker } from 'element-plus';
   import { computed } from 'vue';
-  import { getColorContrast } from '@/libs/utils/Color.js';
+  import { getColorContrast } from '@/libs/utils/Color';
 
   const props = defineProps({
     modelValue: {
@@ -22,69 +30,74 @@
       type: Boolean,
       default: false,
     },
+    ariaLabel: {
+      type: String,
+      default: 'Select color',
+    },
   });
 
-  const emit = defineEmits(['update:modelValue', 'change']);
+  const emit = defineEmits<{
+    (e: 'update:modelValue', value: string): void;
+    (e: 'change', value: string): void;
+  }>();
 
-  const selectedColor = computed({
-    get: () => props.modelValue,
-    set: (value: string) => {
-      emit('update:modelValue', value);
-    },
+  const selectedColor = computed(() => props.modelValue || '');
+  const normalizedInputValue = computed(() => {
+    const raw = (props.modelValue || '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(raw) ? raw : '#0369a1';
   });
 
   const colorBrightness = computed(() => getColorContrast(selectedColor.value));
 
-  const handleChange = (value: string) => {
+  const onInput = (event: Event) => {
+    emit('update:modelValue', (event.target as HTMLInputElement).value);
+  };
+
+  const onChange = (event: Event) => {
+    const value = (event.target as HTMLInputElement).value;
+    emit('update:modelValue', value);
     emit('change', value);
   };
 </script>
 
 <style lang="scss" scoped>
   .u-color-picker {
-    position: inherit;
-    .el-color-picker {
-      .el-color-picker__mask {
-        border: none;
-        border-radius: 50%;
-      }
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 2px;
+    border-radius: 50%;
+    box-shadow: var(--box-shadow-s);
+    background-color: var(--color-background-white, #ffffff);
+    cursor: pointer;
 
-      .el-color-picker__trigger {
-        border: none;
-        border-radius: 50%;
-        box-shadow: var(--box-shadow-s);
-        background-color: white;
-        padding: 2px;
-
-        .el-color-picker__color {
-          border: none;
-          border-radius: 50%;
-
-          .el-color-picker__color-inner {
-            border: none;
-            border-radius: 50%;
-          }
-
-          .el-color-picker__empty {
-            transform: translate3d(-50%, -50%, 0);
-          }
-        }
-
-        .el-color-picker__icon {
-          transform: translate3d(-50%, -50%, 0);
-          font-weight: 1000;
-        }
-      }
+    &:has(.u-color-picker__input:focus-visible) {
+      outline: var(--ds-focus-ring);
+      outline-offset: var(--ds-focus-offset);
     }
 
-    &.-dark {
-      .el-color-picker__trigger {
-        background-color: var(--border-input);
+    &.-disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
 
-        .el-color-picker__icon {
-          color: var(--color-neutral-800);
-        }
-      }
+    &__swatch {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 1px solid var(--color-neutral-200, #e6e6e6);
+    }
+
+    &__input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: inherit;
     }
   }
 </style>

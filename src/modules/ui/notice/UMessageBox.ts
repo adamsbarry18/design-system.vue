@@ -1,7 +1,16 @@
-import { ElMessageBox, ElMessageBoxOptions, MessageBoxData } from 'element-plus';
+import {
+  showMessageBox,
+  type DsMessageBoxAction,
+  type DsMessageBoxOptions,
+  type DsMessageBoxResult,
+} from '@/lib/feedback';
 
-async function uMessageBox(optionsParam: ElMessageBoxOptions = {}): Promise<MessageBoxData> {
-  const options: ElMessageBoxOptions = { ...optionsParam };
+export type { DsMessageBoxAction, DsMessageBoxOptions, DsMessageBoxResult };
+
+async function uMessageBox(
+  optionsParam: DsMessageBoxOptions = {}
+): Promise<DsMessageBoxResult | DsMessageBoxAction> {
+  const options: DsMessageBoxOptions = { ...optionsParam };
 
   if (!options.customClass) {
     options.customClass = 'u-msg-box';
@@ -9,7 +18,7 @@ async function uMessageBox(optionsParam: ElMessageBoxOptions = {}): Promise<Mess
     options.customClass = `${options.customClass} u-msg-box`;
   }
 
-  return ElMessageBox(options);
+  return showMessageBox(options, 'alert');
 }
 
 export default uMessageBox;

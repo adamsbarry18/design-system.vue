@@ -1,4 +1,4 @@
-import { ElNotification } from 'element-plus';
+import { showNotification } from '@/lib/feedback';
 import { getCssVariable } from './Style';
 
 export const DISPLAY_TYPE = {
@@ -34,7 +34,7 @@ export default class RootNotification {
   static shortLivedNotify({ title, message, type = '', duration = 4500 }: ShortLivedParams): void {
     const rawTopOffset = parseInt(getCssVariable('--ds-top-offset') || '0', 10);
     const topOffset = Number.isNaN(rawTopOffset) ? 0 : rawTopOffset;
-    ElNotification({
+    showNotification({
       title,
       message,
       type,

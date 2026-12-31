@@ -23,7 +23,7 @@
 <script setup lang="ts">
   import UPopper from './UPopper.vue';
   import IconBase from '../icons/IconBase.vue';
-  import { Placement, TooltipTriggerType } from 'element-plus';
+  import type { FloatingTrigger, Placement } from '@/lib/types';
 
   defineProps({
     title: {
@@ -39,7 +39,7 @@
       default: 360,
     },
     trigger: {
-      type: String as () => TooltipTriggerType,
+      type: String as () => FloatingTrigger,
       default: 'click',
     },
     size: {

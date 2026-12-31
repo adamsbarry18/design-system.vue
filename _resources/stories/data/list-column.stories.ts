@@ -1,6 +1,5 @@
 import { ref } from 'vue';
-import { ElTable } from 'element-plus';
-import { UListColumn } from '@/modules/ui';
+import { UList, UListColumn } from '@/modules/ui';
 import { listData } from '../_data/list';
 
 export default {
@@ -8,21 +7,18 @@ export default {
 };
 
 export const ListColumn = () => ({
-  components: { ElTable, UListColumn },
+  components: { UList, UListColumn },
   template: `
   <div style="padding: 20px;">
-    <el-table :data="data" style="width: 100%">
+    <u-list :data="data" :list-key="listKey" :show-header="false" style="width: 100%">
       <!-- Colonne pour le nom -->
       <u-list-column
         column-key="colName"
-        label="Name" 
-        sort-prop="name" 
-        width="200" 
+        label="Name"
+        sort-prop="name"
+        width="200"
         align="left"
         sortable
-        :list-key="listKey"
-        :column-visibility="columnVisibility"
-        @sort-change="onSortChange"
       >
         <template #header>
           <div>Custom Header: Name</div>
@@ -32,16 +28,13 @@ export const ListColumn = () => ({
         </template>
       </u-list-column>
       <!-- Colonne pour les actions -->
-      <u-list-column 
+      <u-list-column
         column-key="colActions"
-        label="Actions" 
-        sort-prop="actions" 
-        width="100" 
+        label="Actions"
+        sort-prop="actions"
+        width="100"
         align="right"
         sortable
-        :list-key="listKey"
-        :column-visibility="columnVisibility"
-        @sort-change="onSortChange"
       >
         <template #header>
           <div>Custom Header: Actions</div>
@@ -50,17 +43,12 @@ export const ListColumn = () => ({
           <span>{{ row.actions }}</span>
         </template>
       </u-list-column>
-    </el-table>
+    </u-list>
   </div>
 `,
   setup() {
     const data = ref(listData);
     const listKey = 'testList';
-    const columnVisibility = {
-      'testList@colName': true,
-      'testList@colActions': true,
-    };
-    const onSortChange = () => console.log('sort-change');
-    return { data, listKey, columnVisibility, onSortChange };
+    return { data, listKey };
   },
 });

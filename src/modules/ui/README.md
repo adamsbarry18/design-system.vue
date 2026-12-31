@@ -1,6 +1,6 @@
 # UI Component Library (`src/modules/ui`)
 
-Modular Vue 3 component library (**116** UI components + **164** tree-shakeable SVG icons) designed for tree-shaking, accessibility (WCAG 2.2 AA), and zero framework lock-in beyond Vue 3 + Element Plus.
+Modular Vue 3 component library (**116** UI components + **164** tree-shakeable SVG icons) designed for tree-shaking, accessibility (WCAG 2.2 AA), and zero framework lock-in beyond Vue 3.
 
 ## Importing Components
 

@@ -27,7 +27,7 @@
       <u-kpi-card
         value="Vue 3"
         :title="$t('ds.home.kpi.stack')"
-        description="Vite · TypeScript · Element Plus"
+        description="Vite · TypeScript · Zero UI Framework"
       />
       <u-kpi-card
         value="Storybook 8"
